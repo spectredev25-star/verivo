@@ -1,5 +1,5 @@
-import  SignupPage from "./(auth)/signup/page";
+import StorefrontPage from "./(storefront)/page";
 
 export default function Home() {
-  return <SignupPage />;
+  return <StorefrontPage />;
 }

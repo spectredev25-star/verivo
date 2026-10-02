@@ -20,23 +20,31 @@
 
 
 @theme inline {
-  --color-background: var(--background-dark);
+  --color-background: var(--background);
   --color-text: var(--text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --color-card: var(--hover)
+  --color-card: var(--hover);
   --color-surface: var(--surface);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --background: var(--background);
-    --text: var(--background);
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
