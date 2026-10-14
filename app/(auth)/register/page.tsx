@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { User, ShoppingCart } from "lucide-react";
 
 type AccountType = "customer" | "vendor";
 
@@ -57,7 +58,7 @@ export default function RegisterPage() {
           >
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#D4AF37] text-2xl">
-                🛍️
+                <User />
               </div>
 
               <span
@@ -98,7 +99,7 @@ export default function RegisterPage() {
           >
             <div className="mb-5 flex items-center justify-between">
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#D4AF37] text-2xl">
-                🏪
+                <ShoppingCart />
               </div>
 
               <span

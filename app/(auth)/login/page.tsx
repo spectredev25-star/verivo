@@ -1,9 +1,12 @@
+
 "use client";
 
-import { FormEvent, useState } from "react";
+import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
+
+type AppRole = "customer" | "vendor" | "admin";
 
 export default function LoginPage() {
   const supabase = createClient();
@@ -11,7 +14,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -21,25 +23,65 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error: loginError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
-    if (error) {
-      setError("Invalid email or password.");
+      if (loginError || !data.user) {
+        setError("Invalid email or password.");
+        return;
+      }
+
+      // Fetch the user's actual authorization role from Supabase.
+      const { data: roleRecord, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .single();
+
+      if (roleError || !roleRecord) {
+        await supabase.auth.signOut();
+        setError(
+          "We couldn't verify your account permissions. Please contact support."
+        );
+        return;
+      }
+
+      const role = roleRecord.role as AppRole;
+
+      // Redirect according to the verified database role.
+      switch (roleRecord.role) {
+  case "customer":
+    router.replace("/customer/dashboard");
+    break;
+
+  case "vendor":
+    router.replace("/vendor/dashboard");
+    break;
+
+  case "admin":
+    router.replace("/admin/dashboard");
+    break;
+
+  default:
+    await supabase.auth.signOut();
+    setError("Your account role is invalid. Please contact support.");
+}
+
+      router.refresh();
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.push("/");
-    router.refresh();
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#0b1120] px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-[#0b1120] p-8 shadow-sm">
-
+    <main className="flex min-h-screen items-center justify-center bg-[#0B1120] px-4 py-8">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111827] p-8 shadow-xl">
         {/* Header */}
         <div className="mb-8 text-center">
           <Link
@@ -59,7 +101,6 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleLogin} className="space-y-5">
-
           {/* Email */}
           <div>
             <label
@@ -77,7 +118,7 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               required
               autoComplete="email"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A] outline-none transition placeholder:text-[#A8A29A] focus:border-[#B8962E] focus:ring-2 focus:ring-[#B8962E]/15"
+              className="w-full rounded-lg border border-white/10 bg-[#0B1120] px-4 py-3 text-sm text-[#F5F1E8] outline-none transition placeholder:text-[#777F8D] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
             />
           </div>
 
@@ -107,7 +148,7 @@ export default function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               required
               autoComplete="current-password"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A] outline-none transition placeholder:text-[#A8A29A] focus:border-[#B8962E] focus:ring-2 focus:ring-[#B8962E]/15"
+              className="w-full rounded-lg border border-white/10 bg-[#0B1120] px-4 py-3 text-sm text-[#F5F1E8] outline-none transition placeholder:text-[#777F8D] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
             />
           </div>
 
@@ -115,7 +156,7 @@ export default function LoginPage() {
           {error && (
             <div
               role="alert"
-              className="rounded-lg border border-[#DC2626]/20 bg-[#DC2626]/5 px-4 py-3 text-sm text-[#DC2626]"
+              className="rounded-lg border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-300"
             >
               {error}
             </div>
@@ -125,15 +166,15 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#D4AF37] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#B8962E] focus:outline-none focus:ring-2 focus:ring-[#4F46E5] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-lg bg-[#D4AF37] px-4 py-3.5 text-sm font-semibold text-[#0B1120] transition hover:bg-[#E5C76B] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-[#111827] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
         {/* Register */}
-        <p className="mt-6 text-center text-sm text-[#64748B]">
-          Don't have an account?{" "}
+        <p className="mt-6 text-center text-sm text-[#A8A29A]">
+          Don&apos;t have an account?{" "}
           <Link
             href="/register"
             className="font-semibold text-[#E5C76B] transition hover:text-[#B8962E]"

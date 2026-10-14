@@ -4,6 +4,7 @@ import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
+import { User, ShoppingCart } from "lucide-react";
 
 type RegistrationIntent = "customer" | "vendor";
 
@@ -96,8 +97,8 @@ function SignupForm() {
 
           <p className="mt-1 text-sm font-semibold text-[#E5C76B]">
             {registrationIntent === "vendor"
-              ? "🏪 Vendor"
-              : "🛍️ Customer"}
+              ? (<span><User /> Vendor</span>)
+              : (<span><ShoppingCart /> Customer</span>)}
           </p>
         </div>
 
