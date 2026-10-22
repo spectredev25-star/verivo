@@ -29,7 +29,7 @@ import { createClient } from "@/libs/supabase/client";
 
 const navigation = [
   { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Vendors", href: "/admins/vendors", icon: Store },
+  { label: "Vendors", href: "/admin/vendors", icon: Store },
   { label: "Verification", href: "/admin/vendors", icon: ShieldCheck },
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
