@@ -5,14 +5,15 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/libs/supabase/server";
 
-export type ReviewResult = {
+export type ReviewState = {
   error?: string;
   success?: string;
 };
 
 export async function reviewVendorApplication(
+  _previousState: ReviewState,
   formData: FormData
-): Promise<ReviewResult> {
+): Promise<ReviewState> {
   const applicationId = String(
     formData.get("applicationId") ?? ""
   ).trim();
