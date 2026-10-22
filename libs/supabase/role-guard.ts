@@ -38,7 +38,17 @@ export async function requireRole(requiredRole: AppRole) {
     redirect("/unauthorized");
   }
 
-  const actualRole = roleRecord.role as AppRole;
+  const role = roleRecord.role;
+
+if (
+  role !== "customer" &&
+  role !== "vendor" &&
+  role !== "admin"
+) {
+  redirect("/unauthorized");
+}
+
+const actualRole: AppRole = role;
 
   if (
     !Object.prototype.hasOwnProperty.call(

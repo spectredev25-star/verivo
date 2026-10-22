@@ -10,7 +10,7 @@ import {
 const initialState: VerificationFormState = {};
 
 export default function VendorVerificationForm() {
-  const [state, formAction, pending] = useActionState(
+  const [state, formAction, isPending] = useActionState(
     submitVendorVerification,
     initialState
   );
@@ -18,15 +18,16 @@ export default function VendorVerificationForm() {
   return (
     <form
       action={formAction}
-      className="space-y-6 rounded-2xl border border-white/10 bg-[#0B0F18] p-6"
+      className="space-y-6 rounded-2xl border border-white/10 bg-[#111722] p-6"
     >
       <div>
         <label
           htmlFor="businessName"
           className="mb-2 block text-sm font-medium text-[#F5F1E8]"
         >
-          Business name
+          Registered or business name
         </label>
+
         <input
           id="businessName"
           name="businessName"
@@ -34,9 +35,8 @@ export default function VendorVerificationForm() {
           required
           minLength={2}
           maxLength={150}
-          autoComplete="organization"
-          placeholder="Enter your registered or trading name"
-          className="w-full rounded-xl border border-white/10 bg-[#080B12] px-4 py-3 text-white outline-none focus:border-[#D4AF37]"
+          placeholder="Enter your business name"
+          className="w-full rounded-xl border border-white/10 bg-[#080B12] px-4 py-3 text-sm text-white outline-none focus:border-[#D4AF37]"
         />
       </div>
 
@@ -45,47 +45,49 @@ export default function VendorVerificationForm() {
           htmlFor="document"
           className="mb-2 block text-sm font-medium text-[#F5F1E8]"
         >
-          Supporting evidence
+          Verification document
         </label>
-        <p className="mb-3 text-sm text-white/60">
-          Upload a business document or clear image that helps our team
-          verify your business. PDF, JPEG, PNG, or WebP; maximum 5 MB.
+
+        <p className="mb-3 text-sm text-white/50">
+          Select a supporting business document or image.
+          Accepted formats: PDF, JPG, PNG, WebP. Maximum size: 5 MB.
         </p>
+
         <input
           id="document"
           name="document"
           type="file"
-          required
           accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-          className="block w-full text-sm text-white/70 file:mr-4 file:rounded-lg file:border-0 file:bg-[#D4AF37] file:px-4 file:py-2 file:font-semibold file:text-black hover:file:bg-[#E5C76B]"
+          required
+          className="block w-full cursor-pointer rounded-xl border border-white/10 bg-[#080B12] p-3 text-sm text-white file:mr-4 file:rounded-lg file:border-0 file:bg-[#D4AF37] file:px-4 file:py-2 file:font-medium file:text-black"
         />
       </div>
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-400">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"
+        >
           {state.error}
         </p>
       )}
 
       {state.success && (
-        <p role="status" className="text-sm text-emerald-400">
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300"
+        >
           {state.success}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={isPending}
         className="w-full rounded-xl bg-[#D4AF37] px-5 py-3 font-semibold text-black transition hover:bg-[#E5C76B] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? "Submitting application..." : "Submit for verification"}
+        {isPending ? "Submitting application..." : "Submit for verification"}
       </button>
-
-      <p className="text-xs leading-5 text-white/50">
-        Your document is stored privately and is only available to
-        authorized reviewers. Do not upload payment card details or
-        unrelated personal documents.
-      </p>
     </form>
   );
 }

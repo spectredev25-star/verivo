@@ -1,8 +1,4 @@
 name: Next.js Production Build
-<<<<<<< HEAD
-
-=======
->>>>>>> 3498177 (fix: update pipeline to node 22 and fix build script to use next build)
 on:
   push:
     branches: [ "main" ]
