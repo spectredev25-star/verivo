@@ -6,7 +6,6 @@ import Link from "next/link";
 import { createClient } from "@/libs/supabase/client";
 
 export default function ForgotPasswordPage() {
-  const supabase = createClient();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -14,6 +13,10 @@ export default function ForgotPasswordPage() {
   const [success, setSuccess] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // Create the client on submit, not during render, so the page can be
+    // prerendered at build time without Supabase environment variables.
+    const supabase = createClient();
+
     event.preventDefault();
 
     setLoading(true);
