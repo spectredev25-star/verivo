@@ -9,7 +9,6 @@ import { User, ShoppingCart } from "lucide-react";
 type RegistrationIntent = "customer" | "vendor";
 
 function SignupForm() {
-  const supabase = createClient();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -28,6 +27,10 @@ function SignupForm() {
   const [success, setSuccess] = useState("");
 
   async function handleSignup(event: FormEvent<HTMLFormElement>) {
+    // Create the client on submit, not during render, so the page can be
+    // prerendered at build time without Supabase environment variables.
+    const supabase = createClient();
+
     event.preventDefault();
 
     setLoading(true);

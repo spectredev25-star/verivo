@@ -9,7 +9,6 @@ import { createClient } from "@/libs/supabase/client";
 type AppRole = "customer" | "vendor" | "admin";
 
 export default function LoginPage() {
-  const supabase = createClient();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -18,6 +17,10 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    // Create the client on submit, not during render, so the page can be
+    // prerendered at build time without Supabase environment variables.
+    const supabase = createClient();
+
     event.preventDefault();
 
     setLoading(true);
