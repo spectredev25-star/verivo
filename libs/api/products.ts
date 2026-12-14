@@ -1,4 +1,46 @@
 
+export type ProductStatus = "draft" | "active" | "archived";
+
+export function parsePositivePrice(value: unknown): number | null {
+  const price =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
+
+  return Number.isFinite(price) && price > 0 ? price : null;
+}
+
+export function parseStock(value: unknown): number | null {
+  const stock =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
+
+  return Number.isInteger(stock) && stock >= 0 ? stock : null;
+}
+
+export function isProductStatus(value: unknown): value is ProductStatus {
+  return value === "draft" || value === "active" || value === "archived";
+}
+
+export function parseCategoryId(
+  value: unknown,
+): { valid: true; categoryId: string | null } | { valid: false } {
+  if (value === null || value === "") {
+    return { valid: true, categoryId: null };
+  }
+
+  if (typeof value === "string") {
+    return { valid: true, categoryId: value };
+  }
+
+  return { valid: false };
+}
+
 export interface Product {
   id: string;
   name: string;

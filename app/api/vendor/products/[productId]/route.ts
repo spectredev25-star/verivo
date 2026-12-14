@@ -3,17 +3,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
+import {
+  isProductStatus,
+  parseCategoryId,
+  parsePositivePrice,
+  parseStock,
+  type ProductStatus,
+} from "@/libs/api/products";
 
 export const dynamic = "force-dynamic";
 
-type ProductStatus = "draft" | "active" | "archived";
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
-
-const VALID_STATUSES: ProductStatus[] = [
-  "draft",
-  "active",
-  "archived",
-];
 
 function jsonError(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -25,28 +25,6 @@ function slugify(value: string): string {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-}
-
-function parsePositivePrice(value: unknown): number | null {
-  const price =
-    typeof value === "number"
-      ? value
-      : typeof value === "string" && value.trim() !== ""
-        ? Number(value)
-        : NaN;
-
-  return Number.isFinite(price) && price > 0 ? price : null;
-}
-
-function parseStock(value: unknown): number | null {
-  const stock =
-    typeof value === "number"
-      ? value
-      : typeof value === "string" && value.trim() !== ""
-        ? Number(value)
-        : NaN;
-
-  return Number.isInteger(stock) && stock >= 0 ? stock : null;
 }
 
 async function readBody(request: NextRequest): Promise<
@@ -341,12 +319,18 @@ export async function PATCH(
   }
 
   if (Object.hasOwn(body, "category_id")) {
-    if (body.category_id === null || body.category_id === "") {
+    const categoryInput = parseCategoryId(body.category_id);
+
+    if (!categoryInput.valid) {
+      return jsonError("Invalid category ID.");
+    }
+
+    if (categoryInput.categoryId === null) {
       updates.category_id = null;
-    } else if (typeof body.category_id === "string") {
+    } else {
       const categoryResult = await validateActiveCategory(
         vendor.supabase,
-        body.category_id
+        categoryInput.categoryId
       );
 
       if ("error" in categoryResult) {
@@ -363,22 +347,17 @@ export async function PATCH(
       }
 
       updates.category_id = validatedCategoryId;
-    } else {
-      return jsonError("Invalid category ID.");
     }
   }
 
   if (Object.hasOwn(body, "status")) {
-    if (
-      typeof body.status !== "string" ||
-      !VALID_STATUSES.includes(body.status as ProductStatus)
-    ) {
+    if (!isProductStatus(body.status)) {
       return jsonError(
         "Status must be draft, active, or archived."
       );
     }
 
-    updates.status = body.status as ProductStatus;
+    updates.status = body.status;
   }
 
   if (Object.keys(updates).length === 0) {
