@@ -5,19 +5,11 @@ import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/libs/supabase/server";
+import { validateVerificationFile } from "@/libs/vendor-verification-validation";
 
 export type VerificationFormState = {
   error?: string;
   success?: string;
-};
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-const ALLOWED_TYPES: Record<string, string> = {
-  "application/pdf": "pdf",
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
 };
 
 export async function submitVendorVerification(
@@ -34,19 +26,18 @@ export async function submitVendorVerification(
     return { error: "Business name must be between 2 and 150 characters." };
   }
 
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: "Please upload a supporting document or image." };
+  if (!(file instanceof File)) {
+    return {
+      error: "Please upload a supporting document or image.",
+    };
   }
 
-  if (file.size > MAX_FILE_SIZE) {
-    return { error: "The file must be 5 MB or smaller." };
-  }
+  const validation = validateVerificationFile(file);
 
-  const extension = ALLOWED_TYPES[file.type];
-
-  if (!extension) {
-    return { error: "Upload a PDF, JPEG, PNG, or WebP file." };
+  if (!validation.valid) {
+    return { error: validation.error };
   }
+  const { extension } = validation;
 
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
