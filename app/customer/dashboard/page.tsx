@@ -56,7 +56,11 @@ export default function CustomerDashboardPage() {
   }, []);
 
   useEffect(() => {
-    void loadProducts();
+    const timer = window.setTimeout(() => {
+      void loadProducts();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadProducts]);
 
   const categoryQuery = activeCategory === "All" ? "" : activeCategory;

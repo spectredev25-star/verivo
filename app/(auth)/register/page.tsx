@@ -73,7 +73,7 @@ export default function RegisterPage() {
             </div>
 
             <h2 className="text-lg font-semibold">
-              I'm a customer
+              I&apos;m a customer
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-[#F5F1E8]">
@@ -114,7 +114,7 @@ export default function RegisterPage() {
             </div>
 
             <h2 className="text-lg font-semibold">
-              I'm a vendor
+              I&apos;m a vendor
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-[#F5F1E8]">
