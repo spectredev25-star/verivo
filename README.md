@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Verivo
 
-## Getting Started
+Verivo is a multi-vendor marketplace for discovering products from verified
+vendors. Vendors can apply for verification, manage a store, and maintain
+product listings. Customers can browse the storefront, while administrators
+review vendor applications.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20.19 or newer
+- pnpm 10
+- A Supabase project configured for the application
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+2. Create `.env.local` in the repository root and provide the required
+   Supabase values:
+
+   | Variable | Required | Placeholder |
+   | --- | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Yes | `https://your-project.supabase.co` |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | `your-supabase-publishable-key` |
+
+   Use values from your own Supabase project. Do not commit `.env.local` or
+   share real credentials.
+
+3. Start the development server:
+
+   ```bash
+   pnpm dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Roles and access
+
+The application recognizes three database roles:
+
+- **Customer** — shops the storefront and accesses `/customer/dashboard`.
+- **Vendor** — creates a store, applies for business verification, and manages
+  products from `/vendor/dashboard`.
+- **Admin** — reviews vendor applications at `/admin/vendors` and uses the
+  `/admin/dashboard`.
+
+Public signup can express a customer or vendor registration intent. It stores
+that intent in Supabase auth user metadata as `registration_intent`; it does
+not grant an authorization role. The app reads the authoritative role from
+the `user_roles` table. Role row creation and admin assignment are not
+implemented in this repository and must be configured outside the signup
+flow.
+
+## Main routes
+
+| Audience | Routes |
+| --- | --- |
+| Everyone | `/`, `/products`, `/products/[productsId]`, `/login`, `/register`, `/signup`, `/forgot-password` |
+| Customer | `/customer/dashboard` |
+| Vendor | `/vendor/dashboard`, `/vendor/onboarding`, `/vendor/verification`, `/vendor/dashboard/products`, `/vendor/dashboard/products/new`, `/vendor/dashboard/products/[productId]/edit` |
+| Admin | `/admin/dashboard`, `/admin/vendors`, `/admin/vendors/[id]/document` |
+
+Vendor product API routes are under `/api/vendor/products`.
+
+## Development checks
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm lint
+pnpm test
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Current gaps
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+No separate product requirements document was found in the repository. Based
+on the current implementation:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Customer order placement, cart/checkout, and payment processing are not
+  implemented; the customer dashboard describes order features but does not
+  connect order data.
+- Admin order management and the verification route linked by dashboard UI
+  are not implemented as pages; the available review queue is
+  `/admin/vendors`.
+- No migrations or database setup scripts are included. Tables, the review
+  RPC, storage bucket, and their security rules must exist in the Supabase
+  project and cannot be provisioned from this repository.
+- Admin role assignment and initial role provisioning are not handled by
+  public signup or by code in this repository.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [docs/schema.md](./docs/schema.md) for database evidence and
+[docs/domain-states.md](./docs/domain-states.md) for status values currently
+used by the app.
