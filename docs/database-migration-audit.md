@@ -142,3 +142,41 @@ The migration must be tested against the actual function owner/trigger behavior.
 - [ ] Production migration deployment approved and verified.
 
 **Status:** audit and repo documentation are updated; executable migration work remains gated on a genuine CLI-generated baseline. No production DDL has been applied.
+
+
+## PRD authority confirmed — vendor approval is the only role-promotion path
+
+Decision recorded: follow Technical PRD v1.0 strictly. The PRD's section 7 is explicit: **new public signup → CUSTOMER; vendor selling access → requires approved vendor; ADMIN → trusted administrative/database operation only.** Sections 20, 28 and 29 also require database-backed authorization, prohibit customer role escalation, prohibit vendor self-approval, and require non-admin approval attempts to fail.
+
+The live trigger currently violates this requirement: `handle_new_user()` reads the user-editable `raw_user_meta_data.registration_intent` and inserts `vendor` for a public vendor-intent signup. The default on `user_roles.role` is already `customer`, so the trigger's metadata-based override is unnecessary and unsafe.
+
+The approved target behavior is:
+
+1. Every Auth signup creates a `customer` role, regardless of `registration_intent`. Registration intent may be retained as non-authoritative onboarding context only.
+2. A customer who chooses the vendor path can submit a vendor/store application and private verification documents while still holding the customer role. Application submission is not selling permission.
+3. The application and store remain pending and are not publicly discoverable as active vendors.
+4. Only the existing admin-authorized review operation may approve an application. In the same database transaction it must mark the verification approved, activate the store, and promote the applicant's `user_roles.role` to `vendor`.
+5. Rejection must not grant vendor privileges. A vendor must not be able to approve their own application; a non-admin must not be able to approve any application.
+6. Admin role assignment remains outside public signup and must use a trusted administrative/database operation.
+
+### Required migration and application consequences
+
+The role correction cannot be implemented as a one-line trigger change. The live policies currently require `user_roles.role = 'vendor'` to insert a store and submit a verification application. Those policies would block the PRD-required customer-first application flow. The coordinated, reviewed migration must therefore:
+
+- change `handle_new_user()` to always insert `customer`;
+- permit an authenticated customer to create and submit only their own pending vendor application/store, with ownership and pending-state checks;
+- keep product creation, inventory management, vendor order access and other selling operations restricted to approved vendor accounts (and, where applicable, an active store);
+- extend the admin-only approval RPC so approval and vendor-role promotion occur atomically;
+- retain a self-role-change guard on `user_roles`, not `profiles`, while allowing the trusted admin approval function to promote another user's role;
+- revoke direct Data API execution of trigger-only functions from `PUBLIC`, `anon` and `authenticated`, without breaking trigger invocation;
+- test customer, applicant, approved vendor, rejected applicant and admin permissions against RLS and server-side guards.
+
+The current `review_vendor_verification()` RPC already checks the caller's admin role and locks a pending application, but it currently only updates verification/store status; it does **not** promote the applicant to vendor. The current vendor application INSERT policy also requires an existing vendor role. Both are PRD mismatches that must be corrected together.
+
+Do not grant vendor role at application submission, do not use user-editable Auth metadata as authorization, and do not loosen policies to all authenticated users without ownership, state and role predicates.
+
+### Migration ordering and safety
+
+The genuine live-schema baseline is still required before the follow-up correction can be finalized. The migration history is absent, and the Supabase CLI is unavailable in the remote repository-editing environment. Therefore no hand-authored baseline or guessed migration filename will be committed. First generate and review the baseline with the Supabase CLI workflow above; then create the corrective migration with `supabase migration new <descriptive_name>`, implement the coordinated changes above, and validate them on a disposable/staging database before any production deployment.
+
+This PRD decision resolves the earlier role-flow question. It does not authorize a direct production schema change. No production DDL or data has been changed.
