@@ -103,3 +103,14 @@ See [docs/schema.md](./docs/schema.md) for database evidence,
 [docs/domain-states.md](./docs/domain-states.md) for status values currently
 used by the app, and [docs/foundation-readiness.md](./docs/foundation-readiness.md)
 for the Build 0.1 audit and outstanding verification requirements.
+
+
+## Supabase database migrations
+
+The live Supabase schema has been inspected, but this repository does not yet contain a CLI-generated baseline migration. Do not run schema DDL manually or push a guessed baseline to the existing project.
+
+- [Database migration audit and recovery plan](docs/database-migration-audit.md)
+- [Supabase migration runbook](supabase/README.md)
+- [Verified live schema evidence](docs/schema.md)
+
+The baseline must be generated from the connected live project with the Supabase CLI, reviewed, and recorded as applied before future migrations are deployed.
