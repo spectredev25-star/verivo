@@ -3,13 +3,13 @@
 **Repository:** `spectredev25-star/verivo`  
 **Audited ref:** `main` at `d88e4393c05e9e83213b5611b00670d0c963c625`  
 **Audit date:** 15 December 2026  
-**Scope:** Repository-backed review only. No live Supabase project or production environment was accessed.
+**Scope:** Repository audit plus read-only inspection of the live Supabase project. No production schema or data was changed.
 
 ## Executive assessment
 
 The repository has a working Next.js App Router foundation with Supabase browser/server clients, role checks, vendor onboarding and verification, admin review, vendor product APIs, linting, unit tests and a successful GitHub Actions run on the audited main commit.
 
-It is **not yet a verified production foundation**. The repository contains no Supabase migrations, and no live database schema, RLS policies, triggers, RPC implementation or Storage configuration was inspected. Application-level authorization must not be treated as proof of database authorization.
+It is **not yet a verified production foundation**. The live schema and security objects have now been inspected, but the repository still lacks a CLI-generated migration baseline and the live project has no migration-history table. Application-level authorization must not be treated as proof of database authorization.
 
 ## 1. Repository and architecture
 
@@ -110,14 +110,26 @@ Important limitations:
 
 ## 6. Database and Storage evidence
 
-There is no `supabase/` directory and no migration SQL in the audited tree. Therefore no database object is confirmed by repository migrations.
+The connected Supabase project was identified as `Verivo` (`hsrsdxhimccgvuuelrgy`). Read-only inspection confirmed eight public tables: `profiles`, `addresses`, `user_roles`, `stores`, `vendor_verifications`, `categories`, `products`, and `product_images`. RLS is enabled on all eight.
 
-The existing `docs/schema.md` classifies these as inferred from application queries only:
-- Tables: `user_roles`, `stores`, `vendor_verifications`, `profiles`, `products`, `categories`, `product_images`.
-- RPC: `review_vendor_verification`.
-- Storage bucket: `vendor-documents`.
+The live database also contains:
+- Enum `public.app_role` with `customer`, `vendor`, and `admin`.
+- Functions `handle_new_user()`, `prevent_role_change()`, and `review_vendor_verification(...)`.
+- A `prevent_profile_role_change` trigger on `profiles`.
+- Private Storage bucket `vendor-documents` with authenticated object policies.
+- Existing primary/foreign keys, check constraints, unique constraints and indexes.
 
-The RPC definition, database constraints, triggers, indexes, RLS policies, bucket settings and object policies were not available in repository evidence. No live Supabase schema was inspected. Do not generate migrations from this inferred list.
+The migration-list tool returned no migrations, and `supabase_migrations.schema_migrations` is absent. The eight rows in `storage.migrations` are Storage's internal migration records, not Verivo project migration history.
+
+A confirmed trigger defect exists: `prevent_role_change()` reads `OLD.role` / `NEW.role`, but the trigger is attached to `profiles`, which has no `role` column. The role column is in `user_roles`. Profile UPDATE operations may therefore fail. The follow-up migration must move this trigger to `user_roles`.
+
+Supabase security advisors also report that the trigger-only SECURITY DEFINER functions `handle_new_user()` and `prevent_role_change()` are executable by anon/authenticated roles. Their API EXECUTE grants should be revoked. The authenticated `review_vendor_verification` RPC remains part of the current application flow and contains its own database-admin authorization check; that check must be retained and tested.
+
+The `vendor-documents` bucket is private, but no file-size limit or MIME allow-list is configured. Storage policy and advisor details are documented in `docs/database-migration-audit.md` and `docs/schema.md`.
+
+The live schema differs from the Technical PRD target model (including `user_roles` vs role on `profiles`, `stores` vs `vendors`, address field names, and future cart/order/payment/inventory entities). Do not reconcile these differences inside a baseline migration without a separate approved design decision.
+
+## 7. Domain state evidence
 
 ## 7. Domain state evidence
 
