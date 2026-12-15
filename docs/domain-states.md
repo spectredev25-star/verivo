@@ -1,69 +1,64 @@
 # Domain states
 
-This document records the values currently used by the application. No new
-states are introduced here. State definitions below are inferred from app
-queries and writes; this repository contains no Supabase migrations.
+This document distinguishes application behavior from values verified in the
+live Supabase database on 15 December 2026. The repository still has no
+version-controlled migration baseline.
 
 ## User roles
 
-The role guard defines `customer`, `vendor`, and `admin`. Authorization reads
-the role from `user_roles.role`; signup metadata is not authoritative.
+The live database defines `public.app_role` with `customer`, `vendor`, and
+`admin`. The authoritative role is stored in `user_roles.role`; the live
+`profiles` table has no role column.
 
-**Transitions performed by application code:** none found. Role row creation
-and role assignment are outside this repository.
+The live `handle_new_user()` trigger creates a profile and role row. It maps
+registration intent `vendor` to `vendor` and defaults all other values to
+`customer`; it does not assign `admin` from public registration metadata.
 
 ## Store status
 
-| Value | Current evidence |
-| --- | --- |
-| `pending` | Set when a vendor creates a store. |
-| `active` | Required for product management and storefront listings; treated as verified with an approved verification. |
-| `suspended` | Prevents further vendor verification submissions; also displayed by vendor pages. |
+The live `stores.status` column has a check constraint allowing:
 
-The application does not define a store-status union or enum. Other database
-values may exist and cannot be established here.
+- `pending`
+- `active`
+- `suspended`
 
-**Transitions performed by application code:**
-
-- Store creation inserts `pending`.
-- The admin review action invokes `review_vendor_verification` with
-  `approved` or `rejected`. The application code does not show the RPC body or
-  the resulting store-status changes. Approval is expected by app checks to
-  coincide with a store becoming `active`, but that transition is **not
-  confirmed** here.
+Store creation inserts `pending`. The live
+`review_vendor_verification` RPC changes the associated store to `active`
+when a pending application is approved. Rejection updates the verification
+record but does not change the store status in the inspected function body.
 
 ## Vendor verification status
 
-| Value | Current evidence |
-| --- | --- |
-| `pending` | Set when a vendor submits an application; blocks another submission. |
-| `approved` | Used by app checks and shown after review. |
-| `rejected` | Used by the vendor UI and admin review flow. |
-| `not_submitted` | Local UI fallback when no application row exists; not written to the database. |
+The live `vendor_verifications.status` column has a check constraint allowing:
 
-There is no application-side verification status type definition.
+- `pending`
+- `approved`
+- `rejected`
 
-**Transitions performed by application code:**
-
-- New submissions insert `pending`.
-- Admin review calls `review_vendor_verification` with a decision of
-  `approved` or `rejected`; application-side validation disallows other
-  decisions. Its database transition behavior is not visible in this repo.
+New submissions insert `pending`. The review RPC accepts `approved` or
+`rejected`, requires a pending application, records reviewer and review time,
+and requires a non-empty reason for rejection. `not_submitted` remains a
+local UI fallback and is not a database value.
 
 ## Product status
 
-`ProductStatus` is currently `draft | active | archived`.
+The live `products.status` column has a check constraint allowing:
 
-**Transitions performed by application code:**
+- `draft`
+- `active`
+- `archived`
 
-- Product creation inserts `draft`.
-- Product update endpoints accept any of `draft`, `active`, and `archived`;
-  there are no code-level transition restrictions.
-- Product deletion removes the row rather than assigning a status.
+Product creation inserts `draft`. The application update endpoint accepts
+all three values; it does not enforce a transition graph. Product deletion
+removes the row rather than assigning a status.
 
 ## Category active flag
 
-Categories are selected for product assignment only when `is_active = true`.
-No category status enum or application-side category state transition was
-found. Whether categories can be deactivated, and what other values are
-possible, are unknown from this repository.
+The live `categories.is_active` column is boolean and defaults to `true`.
+The application selects active categories for product assignment.
+
+## Migration note
+
+These live values are evidence for the baseline migration only. Future
+transitions or new states must be introduced through reviewed migrations and
+corresponding application tests, not by editing this document alone.
