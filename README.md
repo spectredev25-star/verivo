@@ -8,7 +8,7 @@ review vendor applications.
 ## Requirements
 
 - Node.js 20.19 or newer
-- pnpm 10
+- pnpm 10 (repository package manager: pnpm 10.33.2)
 - A Supabase project configured for the application
 
 ## Local setup
@@ -28,7 +28,8 @@ review vendor applications.
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | `your-supabase-publishable-key` |
 
    Use values from your own Supabase project. Do not commit `.env.local` or
-   share real credentials.
+   share real credentials. The variables above are public client configuration,
+   not service-role credentials.
 
 3. Start the development server:
 
@@ -68,11 +69,16 @@ Vendor product API routes are under `/api/vendor/products`.
 
 ## Development checks
 
+Run the same checks locally that the CI workflow runs:
+
 ```bash
+pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
 ```
+
+Install dependencies with `pnpm install --frozen-lockfile` when reproducing CI.
 
 ## Current gaps
 
@@ -90,7 +96,10 @@ on the current implementation:
   project and cannot be provisioned from this repository.
 - Admin role assignment and initial role provisioning are not handled by
   public signup or by code in this repository.
+- The actual Supabase schema, RLS policies, RPC definition, Storage bucket
+  configuration, and triggers have not been verified by repository inspection.
 
-See [docs/schema.md](./docs/schema.md) for database evidence and
+See [docs/schema.md](./docs/schema.md) for database evidence,
 [docs/domain-states.md](./docs/domain-states.md) for status values currently
-used by the app.
+used by the app, and [docs/foundation-readiness.md](./docs/foundation-readiness.md)
+for the Build 0.1 audit and outstanding verification requirements.
