@@ -68,7 +68,7 @@ Existing package scripts before this audit:
 - `pnpm test`
 - `pnpm test:watch`
 
-A `typecheck` script was absent. Build 0.1 adds `pnpm typecheck` as `tsc --noEmit` and includes it in CI. No dependency or lockfile change is required for this script.
+A `typecheck` script was absent. Build 0.1 adds `pnpm typecheck` as `next typegen && tsc --noEmit` and includes it in CI. Generating route types first is required because the root layout uses Next.js's generated global `LayoutProps` helper. No dependency or lockfile change is required for this script.
 
 ## 4. Test and CI baseline
 
@@ -88,7 +88,7 @@ The repository currently has two test files:
 
 They cover validation utilities, not database authorization or full application workflows. No local execution was performed as part of this remote repository inspection. The GitHub Actions results above are the recorded execution evidence.
 
-CI did not previously run a dedicated TypeScript check. The Build 0.1 branch adds that missing command. Its result must be read from the new branch's CI run; it is not represented as passed by this audit report.
+CI did not previously run a dedicated TypeScript check. The first Build 0.1 attempt ran `tsc --noEmit` without generating Next.js route types and failed at `app/layout.tsx(22,50)` with `TS2304: Cannot find name 'LayoutProps'`. The existing root layout uses Next.js's generated global helper; the failure did not establish an application typing defect. The script was corrected to run `next typegen` before `tsc --noEmit`, following the Next.js 16 CLI guidance. The corrected branch CI result remains pending.
 
 ## 5. Authentication and authorization boundaries
 
@@ -160,7 +160,7 @@ No production database change was made.
 
 ## 10. Build 0.1 changes
 
-- Added `typecheck: tsc --noEmit` to package scripts.
+- Added `typecheck: next typegen && tsc --noEmit` to package scripts.
 - Added `pnpm typecheck` to the CI workflow.
 - Updated README development checks and local setup notes.
 - Added this foundation readiness report.
@@ -174,7 +174,7 @@ No production database change was made.
 - Inspection of `review_vendor_verification` definition and privileges.
 - Controlled role provisioning and admin assignment design.
 - Confirmation of session refresh behaviour under the deployed Next.js version.
-- Dedicated TypeScript check result on the Build 0.1 branch.
+- Successful corrected TypeScript check result on the Build 0.1 branch.
 - Database/RLS integration and end-to-end tests.
 - Confirmation that branch protection and required CI checks are enforced.
 - Review of external Vercel environment variables and deployment settings by an authorized operator.
