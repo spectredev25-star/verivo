@@ -64,7 +64,7 @@ export async function createVendorStore(
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (roleError || roleRecord?.role !== "vendor") {
+  if (roleError || roleRecord?.role !== "customer") {
     redirect("/unauthorized");
   }
 
@@ -79,7 +79,7 @@ export async function createVendorStore(
   }
 
   if (existingStore) {
-    redirect("/vendor/dashboard");
+    redirect("/vendor/verification");
   }
 
   // Add a short user-specific suffix to make the URL more likely to be unique.
@@ -106,7 +106,7 @@ export async function createVendorStore(
 
     if (insertError.code === "42501") {
       return {
-        error: "Your account cannot create a store. Confirm that your vendor role and store policies are configured correctly.",
+        error: "Your account cannot create a store. Confirm that your customer role and store application policies are configured correctly.",
       };
     }
 
@@ -115,5 +115,5 @@ export async function createVendorStore(
     };
   }
 
-  redirect("/vendor/dashboard");
+  redirect("/vendor/verification");
 }
