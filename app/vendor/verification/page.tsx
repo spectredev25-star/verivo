@@ -76,7 +76,7 @@ export default async function VendorVerificationPage() {
     <main className="min-h-screen bg-[#080B12] px-5 py-10 text-[#F5F1E8] sm:px-8">
       <div className="mx-auto max-w-3xl">
         <Link
-          href={role.role === "vendor" ? "/vendor/dashboard" : "/vendor/onboarding"}
+          href={role?.role === "vendor" ? "/vendor/dashboard" : "/vendor/onboarding"}
           className="text-sm text-[#E5C76B] hover:underline"
         >
           ← Back to seller onboarding
