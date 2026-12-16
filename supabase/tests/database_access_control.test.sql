@@ -174,9 +174,9 @@ select is(
 );
 
 select throws_ok(
-  $assert$ update public.user_roles
-     set role = 'admin'::public.app_role
-     where user_id = '10000000-0000-0000-0000-000000000001' $assert$,
+  ' update public.user_roles
+     set role = ''admin''::public.app_role
+     where user_id = ''10000000-0000-0000-0000-000000000001'' ',
   '42501',
   'permission denied for table user_roles',
   'Customer cannot promote themselves to admin'
@@ -234,11 +234,11 @@ select is(
 );
 
 select throws_ok(
-  $assert$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000001',
-       'approved',
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000001'',
+       ''approved'',
        null
-     ) $assert$,
+     ) ',
   'P0001',
   'Not authorized to review vendor applications',
   'Vendor cannot approve their own vendor record'
@@ -249,11 +249,11 @@ select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
 select throws_ok(
-  $assert$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'rejected',
-       'Not authorized test'
-     ) $assert$,
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''rejected'',
+       ''Not authorized test''
+     ) ',
   'P0001',
   'Not authorized to review vendor applications',
   'Non-admin cannot perform administrative review'
@@ -286,11 +286,11 @@ select is(
 );
 
 select lives_ok(
-  $assert$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'approved',
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''approved'',
        null
-     ) $assert$,
+     ) ',
   'Admin can approve a customer vendor application'
 );
 
