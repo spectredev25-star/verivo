@@ -1,10 +1,9 @@
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const ALLOWED_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
   "image/png": "png",
-  "image/webp": "webp",
 };
 
 export type VerificationFile = Pick<File, "size" | "type">;
@@ -24,7 +23,7 @@ export function validateVerificationFile(
   }
 
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, error: "The file must be 5 MB or smaller." };
+    return { valid: false, error: "The file must be 10 MB or smaller." };
   }
 
   const extension = ALLOWED_TYPES[file.type];
@@ -32,7 +31,7 @@ export function validateVerificationFile(
   if (!extension) {
     return {
       valid: false,
-      error: "Upload a PDF, JPEG, PNG, or WebP file.",
+      error: "Upload a PDF, JPEG, or PNG file.",
     };
   }
 
