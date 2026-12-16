@@ -24,6 +24,38 @@ begin
     end if;
   end loop;
 
+
+  if exists (
+    select 1
+    from pg_default_acl d
+    cross join lateral aclexplode(d.defaclacl) a
+    where d.defaclrole = (select oid from pg_roles where rolname = 'postgres')
+      and d.defaclnamespace = (select oid from pg_namespace where nspname = 'public')
+      and d.defaclobjtype = 'r'
+      and a.grantee in (
+        select oid from pg_roles where rolname in ('anon', 'authenticated')
+      )
+  ) then
+    raise exception 'Postgres default table privileges still grant access to API roles';
+  end if;
+
+  if exists (
+    select 1
+    from pg_default_acl d
+    cross join lateral aclexplode(d.defaclacl) a
+    where d.defaclrole = (select oid from pg_roles where rolname = 'postgres')
+      and d.defaclnamespace = (select oid from pg_namespace where nspname = 'public')
+      and d.defaclobjtype = 'f'
+      and a.grantee in (
+        0,
+        (select oid from pg_roles where rolname = 'anon'),
+        (select oid from pg_roles where rolname = 'authenticated')
+      )
+      and a.privilege_type = 'EXECUTE'
+  ) then
+    raise exception 'Postgres default function privileges still expose new functions';
+  end if;
+
   if has_table_privilege('authenticated', 'public.user_roles', 'INSERT')
      or has_table_privilege('authenticated', 'public.user_roles', 'UPDATE')
      or has_table_privilege('authenticated', 'public.user_roles', 'DELETE') then
