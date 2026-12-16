@@ -9,7 +9,7 @@ create schema if not exists extensions;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(17);
+select plan(18);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -246,6 +246,15 @@ select is(
      and name like '10000000-0000-0000-0000-00000000000%'),
   3::bigint,
   'Admin can read all vendor verification documents'
+);
+
+select lives_ok(
+  $ select public.review_vendor_verification(
+       '30000000-0000-0000-0000-000000000003',
+       'approved',
+       null
+     ) $,
+  'Admin can approve a customer vendor application'
 );
 
 reset role;
