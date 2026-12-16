@@ -10,9 +10,9 @@ The live database defines `public.app_role` with `customer`, `vendor`, and
 `admin`. The authoritative role is stored in `user_roles.role`; the live
 `profiles` table has no role column.
 
-The live `handle_new_user()` trigger creates a profile and role row. It maps
-registration intent `vendor` to `vendor` and defaults all other values to
-`customer`; it does not assign `admin` from public registration metadata.
+The live `handle_new_user()` trigger creates a profile and role row with the
+`customer` role for every public signup. User-editable registration metadata
+is not an authorization source and cannot assign `vendor` or `admin`.
 
 ## Store status
 
