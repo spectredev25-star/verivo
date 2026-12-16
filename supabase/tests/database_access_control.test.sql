@@ -243,7 +243,7 @@ select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-0000000
 select is(
   (select count(*)::bigint from storage.objects
    where bucket_id = 'vendor-documents'
-     and name like '10000000-00000000-0000-0000-00000000000%'),
+     and name like '10000000-0000-0000-0000-00000000000%'),
   3::bigint,
   'Admin can read all vendor verification documents'
 );
