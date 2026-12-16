@@ -15,14 +15,28 @@ export default async function VendorOnboardingPage() {
     redirect("/login");
   }
 
-  const { data: store } = await supabase
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "customer") {
+    redirect(role?.role === "vendor" ? "/vendor/dashboard" : "/unauthorized");
+  }
+
+  const { data: store, error: storeError } = await supabase
     .from("stores")
     .select("id")
     .eq("owner_id", user.id)
     .maybeSingle();
 
+  if (storeError) {
+    throw new Error("Unable to check your store application.");
+  }
+
   if (store) {
-    redirect("/vendor/dashboard");
+    redirect("/vendor/verification");
   }
 
   return (
@@ -38,8 +52,8 @@ export default async function VendorOnboardingPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-[#A8A29A]">
-            Tell us about your business to begin your vendor onboarding.
-            Your store will remain pending until it is approved.
+            Tell us about your business to begin your vendor application.
+            Your store will remain pending until your verification is approved.
           </p>
         </div>
 
