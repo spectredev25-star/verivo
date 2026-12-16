@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useActionState } from "react";
@@ -50,14 +49,14 @@ export default function VendorVerificationForm() {
 
         <p className="mb-3 text-sm text-white/50">
           Select a supporting business document or image.
-          Accepted formats: PDF, JPG, PNG, WebP. Maximum size: 5 MB.
+          Accepted formats: PDF, JPG, PNG. Maximum size: 10 MB.
         </p>
 
         <input
           id="document"
           name="document"
           type="file"
-          accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
           required
           className="block w-full cursor-pointer rounded-xl border border-white/10 bg-[#080B12] p-3 text-sm text-white file:mr-4 file:rounded-lg file:border-0 file:bg-[#D4AF37] file:px-4 file:py-2 file:font-medium file:text-black"
         />
