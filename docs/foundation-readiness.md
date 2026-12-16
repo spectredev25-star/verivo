@@ -198,3 +198,20 @@ No production database change was made.
 **Database and production security readiness: not verified.**
 
 Build 0.1 must not be interpreted as production security certification or database readiness. The next database-dependent phase should begin only after read-only schema and policy verification.
+
+
+## Build 0.2 inspection correction — 16 December 2026
+
+The earlier Build 0.1 report is a point-in-time record and contains findings that were superseded by subsequent live inspection. The following current facts take precedence:
+
+- The live database contains **nine** public tables, including `audit_events`, not eight.
+- The live migration list contains the three Build 0.1 migration versions, and the matching SQL files are present in `supabase/migrations/`.
+- The original foundation schema still lacks a verified CLI-generated baseline; this remains an outstanding reproducibility gate.
+- The live `handle_new_user()` function creates customer roles for public signups; it does not trust registration intent to grant vendor.
+- The live role-change trigger is attached to `user_roles`, as recorded in the committed Build 0.1 migration, not the stale trigger location described in this earlier report.
+- Live RLS policy inspection and reversible SQL tests confirmed customer-to-customer profile, address and verification-metadata isolation, and blocked customer self-promotion.
+- The prior Storage read policy did allow an applicant to read their own uploaded verification object. Build 0.2 proposes to restrict document reads to approved vendor owners and admins.
+- Broad application-facing table grants, including `TRUNCATE`, were found. Build 0.2 proposes least-privilege grants and default-privilege restrictions for objects created by the `postgres` migration owner.
+- Build 0.2 also aligns the application onboarding flow with the database's customer-first vendor application lifecycle.
+
+The Build 0.2 changes are on a feature branch only. They have not been applied to production. See `docs/database-migration-audit.md` for the current findings and deployment gates.
