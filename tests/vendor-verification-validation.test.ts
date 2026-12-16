@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { validateVerificationFile } from "../libs/vendor-verification-validation";
 
 describe("vendor verification file validation", () => {
-  it("accepts supported document types within the size limit", () => {
+  it("accepts supported document types within the Storage limit", () => {
     expect(
       validateVerificationFile({ size: 1024, type: "application/pdf" }),
     ).toEqual({ valid: true, extension: "pdf" });
@@ -12,9 +12,6 @@ describe("vendor verification file validation", () => {
     expect(
       validateVerificationFile({ size: 1024, type: "image/png" }),
     ).toEqual({ valid: true, extension: "png" });
-    expect(
-      validateVerificationFile({ size: 1024, type: "image/webp" }),
-    ).toEqual({ valid: true, extension: "webp" });
   });
 
   it("rejects missing, empty, unsupported, or oversized files", () => {
@@ -23,16 +20,19 @@ describe("vendor verification file validation", () => {
       validateVerificationFile({ size: 0, type: "application/pdf" }).valid,
     ).toBe(false);
     expect(
+      validateVerificationFile({ size: 1, type: "image/webp" }).valid,
+    ).toBe(false);
+    expect(
       validateVerificationFile({ size: 1, type: "text/plain" }).valid,
     ).toBe(false);
     expect(
       validateVerificationFile({
-        size: 5 * 1024 * 1024 + 1,
+        size: 10 * 1024 * 1024 + 1,
         type: "application/pdf",
       }),
     ).toEqual({
       valid: false,
-      error: "The file must be 5 MB or smaller.",
+      error: "The file must be 10 MB or smaller.",
     });
   });
 });
