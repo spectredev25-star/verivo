@@ -1,0 +1,52 @@
+name: Export Verivo database schema
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verivo-schema-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Read-only schema export
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Export application-owned schema
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL:-}" ]]; then
+            echo "::error::Repository secret SUPABASE_DB_URL is not configured."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/verivo-schema-export"
+          supabase db dump \
+            --db-url "$SUPABASE_DB_URL" \
+            --schema public \
+            --file "$RUNNER_TEMP/verivo-schema-export/public-schema.sql"
+          test -s "$RUNNER_TEMP/verivo-schema-export/public-schema.sql"
+          sha256sum "$RUNNER_TEMP/verivo-schema-export/public-schema.sql" \
+            > "$RUNNER_TEMP/verivo-schema-export/SHA256SUMS"
+
+      - name: Upload schema export for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: verivo-live-public-schema
+          path: ${{ runner.temp }}/verivo-schema-export/
+          if-no-files-found: error
+          retention-days: 7
