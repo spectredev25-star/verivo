@@ -62,6 +62,36 @@ alter default privileges for role postgres in schema public
   revoke execute on functions from public, anon, authenticated;
 alter default privileges for role postgres in schema public
   revoke all on sequences from anon, authenticated;
+-- The admin review screen must be able to load the applicant and pending
+-- store details associated with verification rows. These are admin-only reads.
+drop policy if exists "Admins can view all applicant profiles" on public.profiles;
+create policy "Admins can view all applicant profiles"
+on public.profiles
+for select
+to authenticated
+using (
+  exists (
+    select 1
+    from public.user_roles ur
+    where ur.user_id = (select auth.uid())
+      and ur.role = 'admin'::public.app_role
+  )
+);
+
+drop policy if exists "Admins can view all stores" on public.stores;
+create policy "Admins can view all stores"
+on public.stores
+for select
+to authenticated
+using (
+  exists (
+    select 1
+    from public.user_roles ur
+    where ur.user_id = (select auth.uid())
+      and ur.role = 'admin'::public.app_role
+  )
+);
+
 -- Applicant uploads remain possible while their store is pending, but the
 -- object path must identify that exact store: <user-id>/<store-id>/<file>.
 drop policy if exists "Applicants upload own verification documents"
