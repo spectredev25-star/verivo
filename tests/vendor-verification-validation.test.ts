@@ -13,8 +13,8 @@ describe("vendor verification file validation", () => {
       validateVerificationFile({ size: 1024, type: "image/png" }),
     ).toEqual({ valid: true, extension: "png" });
     expect(
-      validateVerificationFile({ size: 1024, type: "image/webp" }),
-    ).toEqual({ valid: true, extension: "webp" });
+      validateVerificationFile({ size: 1024, type: "image/gif" }).valid,
+    ).toBe(false);
   });
 
   it("rejects missing, empty, unsupported, or oversized files", () => {
