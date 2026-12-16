@@ -3,14 +3,13 @@
 -- Fixtures are inserted inside a transaction and rolled back; no test users,
 -- addresses, stores, verification records, or Storage objects persist.
 
-create schema if not exists extensions;
-create extension if not exists pgtap with schema extensions;
-
 begin;
 
+create schema if not exists extensions;
+create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(13);
+select plan(17);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -115,21 +114,24 @@ insert into public.vendor_verifications (
   'pending', 'Customer A Applicant', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003/document.pdf'
 );
 
-insert into storage.objects (bucket_id, name, owner_id)
+insert into storage.objects (bucket_id, name, owner, owner_id)
 values
 (
   'vendor-documents',
   '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003/document.pdf',
+  '10000000-0000-0000-0000-000000000001',
   '10000000-0000-0000-0000-000000000001'
 ),
 (
   'vendor-documents',
   '10000000-0000-0000-0000-000000000003/20000000-0000-0000-0000-000000000001/document.pdf',
+  '10000000-0000-0000-0000-000000000003',
   '10000000-0000-0000-0000-000000000003'
 ),
 (
   'vendor-documents',
   '10000000-0000-0000-0000-000000000004/20000000-0000-0000-0000-000000000002/document.pdf',
+  '10000000-0000-0000-0000-000000000004',
   '10000000-0000-0000-0000-000000000004'
 );
 
@@ -240,12 +242,43 @@ select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-0000000
 
 select is(
   (select count(*)::bigint from storage.objects
-   where bucket_id = 'vendor-documents'),
+   where bucket_id = 'vendor-documents'
+     and name like '10000000-00000000-0000-0000-00000000000%'),
   3::bigint,
   'Admin can read all vendor verification documents'
 );
 
 reset role;
+
+select is(
+  (select role::text from public.user_roles
+   where user_id = '10000000-0000-0000-0000-000000000001'),
+  'vendor',
+  'Admin approval promotes the applicant from customer to vendor'
+);
+
+select is(
+  (select status from public.stores
+   where id = '20000000-0000-0000-0000-000000000003'),
+  'active',
+  'Admin approval activates the applicant store'
+);
+
+select is(
+  (select status from public.vendor_verifications
+   where id = '30000000-0000-0000-0000-000000000003'),
+  'approved',
+  'Admin approval updates the verification application'
+);
+
+select ok(
+  exists (
+    select 1 from public.audit_events
+    where target_id = '30000000-0000-0000-0000-000000000003'
+      and action = 'vendor_verification.approved'
+  ),
+  'Admin approval creates an audit event'
+);
 
 select ok(
   not has_table_privilege('anon', 'public.products', 'TRUNCATE'),
