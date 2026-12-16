@@ -249,11 +249,11 @@ select is(
 );
 
 select lives_ok(
-  $ select public.review_vendor_verification(
+  $$ select public.review_vendor_verification(
        '30000000-0000-0000-0000-000000000003',
        'approved',
        null
-     ) $,
+     ) $$,
   'Admin can approve a customer vendor application'
 );
 
