@@ -23,7 +23,7 @@ export default async function VendorVerificationPage() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (role?.role !== "vendor") redirect("/unauthorized");
+  if (role?.role !== "customer" && role?.role !== "vendor") redirect("/unauthorized");
 
   const { data: store, error: storeError } = await supabase
     .from("stores")
@@ -76,10 +76,10 @@ export default async function VendorVerificationPage() {
     <main className="min-h-screen bg-[#080B12] px-5 py-10 text-[#F5F1E8] sm:px-8">
       <div className="mx-auto max-w-3xl">
         <Link
-          href="/vendor/dashboard"
+          href={role.role === "vendor" ? "/vendor/dashboard" : "/vendor/onboarding"}
           className="text-sm text-[#E5C76B] hover:underline"
         >
-          ← Back to vendor dashboard
+          ← Back to seller onboarding
         </Link>
 
         <div className="mt-8">
