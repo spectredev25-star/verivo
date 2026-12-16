@@ -83,6 +83,23 @@ begin
     raise exception 'Required authenticated application grants are missing';
   end if;
 
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'profiles'
+      and policyname = 'Admins can view all applicant profiles'
+      and cmd = 'SELECT'
+  ) or not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'stores'
+      and policyname = 'Admins can view all stores'
+      and cmd = 'SELECT'
+  ) then
+    raise exception 'Admin review detail SELECT policies are missing';
+  end if;
+
   if not exists (
     select 1 from pg_policies
     where schemaname = 'storage'
