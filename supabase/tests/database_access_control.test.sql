@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -191,6 +191,17 @@ select throws_ok(
   'P0001',
   'Not authorized to review vendor applications',
   'Customer cannot approve their own vendor application'
+);
+
+select lives_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
+     values (
+       ''vendor-documents'',
+       ''10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003/additional-document.pdf'',
+       ''10000000-0000-0000-0000-000000000001'',
+       ''10000000-0000-0000-0000-000000000001''
+     )',
+  'Applicant can upload into their own pending store folder'
 );
 
 select throws_ok(
