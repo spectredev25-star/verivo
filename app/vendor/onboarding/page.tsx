@@ -15,6 +15,16 @@ export default async function VendorOnboardingPage() {
     redirect("/login");
   }
 
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "customer") {
+    redirect("/unauthorized");
+  }
+
   const { data: store } = await supabase
     .from("stores")
     .select("id")
@@ -22,7 +32,7 @@ export default async function VendorOnboardingPage() {
     .maybeSingle();
 
   if (store) {
-    redirect("/vendor/dashboard");
+    redirect("/vendor/verification");
   }
 
   return (
