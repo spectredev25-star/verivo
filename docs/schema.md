@@ -52,6 +52,8 @@ The Build 0.2 migration changes object policies so:
 - A customer applicant cannot download verification documents.
 - An approved vendor can read documents only for their own active store.
 - An administrator can read verification documents for review.
+
+Administrators also receive dedicated SELECT policies for applicant profiles and stores so the admin review screen can load the related records without exposing those records to ordinary customers.
 - No public read policy is created.
 
 Object names follow `<user-id>/<store-id>/<random-file-name>.<extension>`.
@@ -66,10 +68,10 @@ The follow-up migration:
 - Tightens Storage object read and upload policies.
 - Revokes direct API execution of trigger-only functions.
 - Retains authenticated execution of the review RPC because it performs an internal admin-role check.
-- Changes default privileges for `postgres` and `supabase_admin` so future public tables/functions do not automatically receive broad API grants.
+- Changes default privileges for the `postgres` migration owner so future public tables/functions do not automatically receive broad API grants.
 
 ## Verification limits
 
 The Build 0.2 migration and tests are committed on a feature branch only. They have not been applied to production. GitHub Actions must validate the application changes, and the SQL regression test must be run against a disposable/staging database before production deployment.
 
-The initial schema baseline, full JWT-based customer/vendor/admin authorization tests, admin provisioning runbook, and production deployment remain separate completion gates.
+The initial schema baseline, full JWT-based customer/vendor/admin authorization tests, production deployment remain separate completion gates. The admin provisioning runbook is documented in `docs/admin-role-provisioning.md`.
