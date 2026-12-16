@@ -54,13 +54,14 @@ Read-only RLS checks confirmed that one customer could not read another user's p
 The branch contains:
 
 - A follow-up SQL migration that revokes broad table grants and grants only the operations required by the current application.
-- Default-privilege changes for `postgres` and `supabase_admin` so new public tables/functions do not inherit broad API grants.
+- Default-privilege changes for the `postgres` migration owner so newly created public tables/functions do not inherit broad API grants.
 - Storage policy changes that keep applicant uploads limited to their own pending store and allow document reads only for approved store owners and administrators.
 - Explicit function EXECUTE restrictions for trigger-only functions while retaining the admin-checked review RPC.
 - Application changes allowing authenticated customers to create a pending store and submit verification before becoming vendors.
 - Customer-applicant verification status access.
 - Consistent 10 MiB PDF/JPEG/PNG upload validation in the server action and form UI.
 - A SQL regression test for grants, catalog visibility, and the required Storage policies.
+- A trusted-operator procedure for granting admin access in `docs/admin-role-provisioning.md`.
 
 ## Baseline and production gates
 
