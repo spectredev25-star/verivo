@@ -9,7 +9,17 @@ create schema if not exists extensions;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(18);
+-- Probe future-object defaults as the migration owner. The enclosing test
+-- transaction rolls these objects back after all privilege assertions.
+create table public.build02_acl_probe_table_20261216 (id bigint);
+create sequence public.build02_acl_probe_sequence_20261216;
+create function public.build02_acl_probe_function_20261216()
+returns integer
+language sql
+immutable
+as $function$ select 1 $function$;
+
+select plan(26);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -164,23 +174,36 @@ select is(
 );
 
 select throws_ok(
-  $$ update public.user_roles
-     set role = 'admin'::public.app_role
-     where user_id = '10000000-0000-0000-0000-000000000001' $$,
+  ' update public.user_roles
+     set role = ''admin''::public.app_role
+     where user_id = ''10000000-0000-0000-0000-000000000001'' ',
   '42501',
   'permission denied for table user_roles',
   'Customer cannot promote themselves to admin'
 );
 
 select throws_ok(
-  $$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'approved',
+  'select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''approved'',
        null
-     ) $$,
+     )',
   'P0001',
   'Not authorized to review vendor applications',
   'Customer cannot approve their own vendor application'
+);
+
+select throws_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
+     values (
+       ''vendor-documents'',
+       ''10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001/forged.pdf'',
+       ''10000000-0000-0000-0000-000000000001'',
+       ''10000000-0000-0000-0000-000000000001''
+     )',
+  '42501',
+  'new row violates row-level security policy for table "objects"',
+  'Applicant cannot upload into a different store folder'
 );
 
 -- Vendor A: own verification records and own documents only.
@@ -211,11 +234,11 @@ select is(
 );
 
 select throws_ok(
-  $$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000001',
-       'approved',
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000001'',
+       ''approved'',
        null
-     ) $$,
+     ) ',
   'P0001',
   'Not authorized to review vendor applications',
   'Vendor cannot approve their own vendor record'
@@ -225,12 +248,27 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
+select is(
+  (select count(*)::bigint from public.profiles
+   where id = '10000000-0000-0000-0000-000000000001'),
+  0::bigint,
+  'Non-admin cannot read another applicant profile'
+);
+
+select is(
+  (select count(*)::bigint from public.stores
+   where id = '20000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'Non-admin cannot read another applicant store'
+);
+
+
 select throws_ok(
-  $$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'rejected',
-       'Not authorized test'
-     ) $$,
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''rejected'',
+       ''Not authorized test''
+     ) ',
   'P0001',
   'Not authorized to review vendor applications',
   'Non-admin cannot perform administrative review'
@@ -241,6 +279,20 @@ select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000005
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
 
 select is(
+  (select count(*)::bigint from public.profiles
+   where id = '10000000-0000-0000-0000-000000000001'),
+  1::bigint,
+  'Admin can read applicant profile details'
+);
+
+select is(
+  (select count(*)::bigint from public.stores
+   where id = '20000000-0000-0000-0000-000000000003'),
+  1::bigint,
+  'Admin can read pending store details'
+);
+
+select is(
   (select count(*)::bigint from storage.objects
    where bucket_id = 'vendor-documents'
      and name like '10000000-0000-0000-0000-00000000000%'),
@@ -249,11 +301,11 @@ select is(
 );
 
 select lives_ok(
-  $$ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'approved',
+  ' select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''approved'',
        null
-     ) $$,
+     ) ',
   'Admin can approve a customer vendor application'
 );
 
@@ -297,6 +349,41 @@ select ok(
 select ok(
   not has_table_privilege('authenticated', 'public.products', 'TRUNCATE'),
   'Authenticated role cannot TRUNCATE application tables'
+);
+
+
+select ok(
+  not has_table_privilege('anon', 'public.build02_acl_probe_table_20261216', 'SELECT')
+  and not has_table_privilege('authenticated', 'public.build02_acl_probe_table_20261216', 'SELECT')
+  and not has_table_privilege('anon', 'public.build02_acl_probe_table_20261216', 'TRUNCATE')
+  and not has_table_privilege('authenticated', 'public.build02_acl_probe_table_20261216', 'TRUNCATE'),
+  'Future public tables created by postgres do not grant API-role privileges'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.build02_acl_probe_function_20261216()', 'EXECUTE')
+  and not has_function_privilege('authenticated', 'public.build02_acl_probe_function_20261216()', 'EXECUTE')
+  and not exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    where n.nspname = 'public'
+      and p.proname = 'build02_acl_probe_function_20261216'
+      and a.grantee = 0
+      and a.privilege_type = 'EXECUTE'
+  ),
+  'Future public functions are not executable by API roles or PUBLIC by default'
+);
+
+select ok(
+  not has_sequence_privilege('anon', 'public.build02_acl_probe_sequence_20261216', 'USAGE')
+  and not has_sequence_privilege('authenticated', 'public.build02_acl_probe_sequence_20261216', 'USAGE')
+  and not has_sequence_privilege('anon', 'public.build02_acl_probe_sequence_20261216', 'SELECT')
+  and not has_sequence_privilege('authenticated', 'public.build02_acl_probe_sequence_20261216', 'SELECT')
+  and not has_sequence_privilege('anon', 'public.build02_acl_probe_sequence_20261216', 'UPDATE')
+  and not has_sequence_privilege('authenticated', 'public.build02_acl_probe_sequence_20261216', 'UPDATE'),
+  'Future public sequences do not grant API-role privileges'
 );
 
 select * from finish();
