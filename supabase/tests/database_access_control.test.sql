@@ -8,6 +8,8 @@ create extension if not exists pgtap with schema extensions;
 
 begin;
 
+set local search_path = public, extensions;
+
 select plan(13);
 
 insert into auth.users (
