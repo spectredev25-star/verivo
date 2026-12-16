@@ -58,19 +58,10 @@ grant insert, delete on table public.product_images to authenticated;
 -- broad API-role grants. New tables/functions must receive explicit grants.
 alter default privileges for role postgres in schema public
   revoke all on tables from anon, authenticated;
-alter default privileges for role supabase_admin in schema public
-  revoke all on tables from anon, authenticated;
-
 alter default privileges for role postgres in schema public
   revoke execute on functions from public, anon, authenticated;
-alter default privileges for role supabase_admin in schema public
-  revoke execute on functions from public, anon, authenticated;
-
 alter default privileges for role postgres in schema public
   revoke all on sequences from anon, authenticated;
-alter default privileges for role supabase_admin in schema public
-  revoke all on sequences from anon, authenticated;
-
 -- Applicant uploads remain possible while their store is pending, but the
 -- object path must identify that exact store: <user-id>/<store-id>/<file>.
 drop policy if exists "Applicants upload own verification documents"
