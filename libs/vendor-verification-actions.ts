@@ -57,8 +57,8 @@ export async function submitVendorVerification(
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (roleError || role?.role !== "vendor") {
-    return { error: "Only vendor accounts can submit verification." };
+  if (roleError || role?.role !== "customer") {
+    return { error: "Only customer accounts awaiting vendor approval can submit verification." };
   }
 
   const { data: store, error: storeError } = await supabase
@@ -71,8 +71,8 @@ export async function submitVendorVerification(
     return { error: "Complete your store onboarding first." };
   }
 
-  if (store.status === "suspended") {
-    return { error: "This store is suspended. Contact Verivo support." };
+  if (store.status !== "pending") {
+    return { error: "Only a pending store can submit a vendor verification application." };
   }
 
   const { data: latest, error: latestError } = await supabase

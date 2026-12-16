@@ -1,0 +1,304 @@
+-- Verivo BUILD 0.2 database authorization regression tests.
+-- Run with: supabase test db
+-- Fixtures are inserted inside a transaction and rolled back; no test users,
+-- addresses, stores, verification records, or Storage objects persist.
+
+begin;
+
+create schema if not exists extensions;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+
+select plan(18);
+
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+) values
+(
+  '10000000-0000-0000-0000-000000000001',
+  'authenticated', 'authenticated', 'build02-customer-a@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Build 0.2 Customer A","role":"admin","registration_intent":"vendor"}',
+  now(), now()
+),
+(
+  '10000000-0000-0000-0000-000000000002',
+  'authenticated', 'authenticated', 'build02-customer-b@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Build 0.2 Customer B"}', now(), now()
+),
+(
+  '10000000-0000-0000-0000-000000000003',
+  'authenticated', 'authenticated', 'build02-vendor-a@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Build 0.2 Vendor A"}', now(), now()
+),
+(
+  '10000000-0000-0000-0000-000000000004',
+  'authenticated', 'authenticated', 'build02-vendor-b@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Build 0.2 Vendor B"}', now(), now()
+),
+(
+  '10000000-0000-0000-0000-000000000005',
+  'authenticated', 'authenticated', 'build02-admin@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}',
+  '{"full_name":"Build 0.2 Admin"}', now(), now()
+);
+
+-- Test fixtures are provisioned by the database owner, not through public APIs.
+update public.user_roles
+set role = 'vendor'::public.app_role
+where user_id in (
+  '10000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000004'
+);
+
+update public.user_roles
+set role = 'admin'::public.app_role
+where user_id = '10000000-0000-0000-0000-000000000005';
+
+insert into public.addresses (
+  id, user_id, label, recipient_name, phone, address_line, city, state
+) values
+(
+  '40000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-000000000001',
+  'Home', 'Customer A', '+2348000000001', '1 Test Road', 'Lokoja', 'Kogi'
+),
+(
+  '40000000-0000-0000-0000-000000000002',
+  '10000000-0000-0000-0000-000000000002',
+  'Home', 'Customer B', '+2348000000002', '2 Test Road', 'Lokoja', 'Kogi'
+);
+
+insert into public.stores (
+  id, owner_id, name, slug, status
+) values
+(
+  '20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-000000000003',
+  'Build 02 Vendor A', 'build-02-vendor-a', 'active'
+),
+(
+  '20000000-0000-0000-0000-000000000002',
+  '10000000-0000-0000-0000-000000000004',
+  'Build 02 Vendor B', 'build-02-vendor-b', 'active'
+),
+(
+  '20000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000001',
+  'Build 02 Customer A Pending Store', 'build-02-customer-a', 'pending'
+);
+
+insert into public.vendor_verifications (
+  id, store_id, submitted_by, status, business_name, document_path
+) values
+(
+  '30000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-000000000003',
+  'approved', 'Vendor A', '10000000-0000-0000-0000-000000000003/20000000-0000-0000-0000-000000000001/document.pdf'
+),
+(
+  '30000000-0000-0000-0000-000000000002',
+  '20000000-0000-0000-0000-000000000002',
+  '10000000-0000-0000-0000-000000000004',
+  'approved', 'Vendor B', '10000000-0000-0000-0000-000000000004/20000000-0000-0000-0000-000000000002/document.pdf'
+),
+(
+  '30000000-0000-0000-0000-000000000003',
+  '20000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000001',
+  'pending', 'Customer A Applicant', '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003/document.pdf'
+);
+
+insert into storage.objects (bucket_id, name, owner, owner_id)
+values
+(
+  'vendor-documents',
+  '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000003/document.pdf',
+  '10000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-000000000001'
+),
+(
+  'vendor-documents',
+  '10000000-0000-0000-0000-000000000003/20000000-0000-0000-0000-000000000001/document.pdf',
+  '10000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000003'
+),
+(
+  'vendor-documents',
+  '10000000-0000-0000-0000-000000000004/20000000-0000-0000-0000-000000000002/document.pdf',
+  '10000000-0000-0000-0000-000000000004',
+  '10000000-0000-0000-0000-000000000004'
+);
+
+-- Signup metadata must never choose an elevated role.
+select is(
+  (select role::text from public.user_roles
+   where user_id = '10000000-0000-0000-0000-000000000001'),
+  'customer',
+  'Public signup metadata cannot grant vendor or admin role'
+);
+
+-- Customer A: own private data only; no verification-document read access.
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+
+select is(
+  (select count(*)::bigint from public.addresses
+   where user_id = '10000000-0000-0000-0000-000000000002'),
+  0::bigint,
+  'Customer A cannot read Customer B private addresses'
+);
+
+select is(
+  (select count(*)::bigint from storage.objects
+   where bucket_id = 'vendor-documents'
+     and name like '10000000-0000-0000-0000-000000000001/%'),
+  0::bigint,
+  'Customer cannot read their own uploaded verification document'
+);
+
+select throws_ok(
+  $$ update public.user_roles
+     set role = 'admin'::public.app_role
+     where user_id = '10000000-0000-0000-0000-000000000001' $$,
+  '42501',
+  'permission denied for table user_roles',
+  'Customer cannot promote themselves to admin'
+);
+
+select throws_ok(
+  $$ select public.review_vendor_verification(
+       '30000000-0000-0000-0000-000000000003',
+       'approved',
+       null
+     ) $$,
+  'P0001',
+  'Not authorized to review vendor applications',
+  'Customer cannot approve their own vendor application'
+);
+
+-- Vendor A: own verification records and own documents only.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+
+select is(
+  (select count(*)::bigint from public.vendor_verifications
+   where submitted_by = '10000000-0000-0000-0000-000000000004'),
+  0::bigint,
+  'Vendor A cannot read Vendor B private verification records'
+);
+
+select is(
+  (select count(*)::bigint from storage.objects
+   where bucket_id = 'vendor-documents'
+     and name like '10000000-0000-0000-0000-000000000003/%'),
+  1::bigint,
+  'Approved Vendor A can read only their own verification document'
+);
+
+select is(
+  (select count(*)::bigint from storage.objects
+   where bucket_id = 'vendor-documents'
+     and name like '10000000-0000-0000-0000-000000000004/%'),
+  0::bigint,
+  'Vendor A cannot read Vendor B verification documents'
+);
+
+select throws_ok(
+  $$ select public.review_vendor_verification(
+       '30000000-0000-0000-0000-000000000001',
+       'approved',
+       null
+     ) $$,
+  'P0001',
+  'Not authorized to review vendor applications',
+  'Vendor cannot approve their own vendor record'
+);
+
+-- A different non-admin identity cannot invoke administrative review either.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+
+select throws_ok(
+  $$ select public.review_vendor_verification(
+       '30000000-0000-0000-0000-000000000003',
+       'rejected',
+       'Not authorized test'
+     ) $$,
+  'P0001',
+  'Not authorized to review vendor applications',
+  'Non-admin cannot perform administrative review'
+);
+
+-- Admin can read verification documents for review.
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000005', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
+
+select is(
+  (select count(*)::bigint from storage.objects
+   where bucket_id = 'vendor-documents'
+     and name like '10000000-0000-0000-0000-00000000000%'),
+  3::bigint,
+  'Admin can read all vendor verification documents'
+);
+
+select lives_ok(
+  $$ select public.review_vendor_verification(
+       '30000000-0000-0000-0000-000000000003',
+       'approved',
+       null
+     ) $$,
+  'Admin can approve a customer vendor application'
+);
+
+reset role;
+
+select is(
+  (select role::text from public.user_roles
+   where user_id = '10000000-0000-0000-0000-000000000001'),
+  'vendor',
+  'Admin approval promotes the applicant from customer to vendor'
+);
+
+select is(
+  (select status from public.stores
+   where id = '20000000-0000-0000-0000-000000000003'),
+  'active',
+  'Admin approval activates the applicant store'
+);
+
+select is(
+  (select status from public.vendor_verifications
+   where id = '30000000-0000-0000-0000-000000000003'),
+  'approved',
+  'Admin approval updates the verification application'
+);
+
+select ok(
+  exists (
+    select 1 from public.audit_events
+    where target_id = '30000000-0000-0000-0000-000000000003'
+      and action = 'vendor_verification.approved'
+  ),
+  'Admin approval creates an audit event'
+);
+
+select ok(
+  not has_table_privilege('anon', 'public.products', 'TRUNCATE'),
+  'Anonymous role cannot TRUNCATE application tables'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.products', 'TRUNCATE'),
+  'Authenticated role cannot TRUNCATE application tables'
+);
+
+select * from finish();
+
+rollback;

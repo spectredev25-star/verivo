@@ -23,7 +23,7 @@ export default async function VendorVerificationPage() {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (role?.role !== "vendor") redirect("/unauthorized");
+  if (role?.role !== "customer" && role?.role !== "vendor") redirect("/unauthorized");
 
   const { data: store, error: storeError } = await supabase
     .from("stores")

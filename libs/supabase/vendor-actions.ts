@@ -64,7 +64,7 @@ export async function createVendorStore(
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (roleError || roleRecord?.role !== "vendor") {
+  if (roleError || roleRecord?.role !== "customer") {
     redirect("/unauthorized");
   }
 
@@ -79,7 +79,7 @@ export async function createVendorStore(
   }
 
   if (existingStore) {
-    redirect("/vendor/dashboard");
+    redirect("/vendor/verification");
   }
 
   // Add a short user-specific suffix to make the URL more likely to be unique.
@@ -115,5 +115,5 @@ export async function createVendorStore(
     };
   }
 
-  redirect("/vendor/dashboard");
+  redirect("/vendor/verification");
 }
