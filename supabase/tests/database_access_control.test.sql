@@ -17,7 +17,7 @@ create function public.build02_acl_probe_function_20261216()
 returns integer
 language sql
 immutable
-as $ select 1 $;
+as $function$ select 1 $function$;
 
 select plan(24);
 
