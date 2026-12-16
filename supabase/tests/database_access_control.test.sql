@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(24);
+select plan(26);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -247,6 +247,21 @@ select throws_ok(
 -- A different non-admin identity cannot invoke administrative review either.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+
+select is(
+  (select count(*)::bigint from public.profiles
+   where id = '10000000-0000-0000-0000-000000000001'),
+  0::bigint,
+  'Non-admin cannot read another applicant profile'
+);
+
+select is(
+  (select count(*)::bigint from public.stores
+   where id = '20000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'Non-admin cannot read another applicant store'
+);
+
 
 select throws_ok(
   ' select public.review_vendor_verification(
