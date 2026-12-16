@@ -1,64 +1,75 @@
-# Database schema evidence
+# Verivo database schema evidence
 
-**Live project inspected:** Supabase project `Verivo` (`hsrsdxhimccgvuuelrgy`), 15 December 2026.  
-**Repository ref:** `build-0.1/foundation-audit`.
+**Live project:** Supabase `Verivo` (`hsrsdxhimccgvuuelrgy`)  
+**Inspected:** 16 December 2026  
+**Repository branch:** `build-0.2/database-access-control`
 
-This document now separates live database observations from application and PRD expectations. The live schema is not yet represented by version-controlled migration SQL.
+This document records the live database observed during Build 0.2. It does not claim that a complete, CLI-generated baseline has been recovered.
 
 ## Live public tables
 
-All eight observed public tables have RLS enabled.
+RLS is enabled on all nine tables.
 
-| Table | Observed columns / purpose |
+| Table | Observed purpose / important columns |
 | --- | --- |
-| `profiles` | `id`, `full_name`, `phone`, `avatar_url`, timestamps. PK `id`; FK to `auth.users(id)`. **No `role` or `status` column.** |
-| `addresses` | `id`, `user_id`, `label`, `recipient_name`, `phone`, `address_line`, `city`, `state`, `country`, `latitude`, `longitude`, `is_default`, timestamps. FK to `profiles(id)`. |
-| `user_roles` | `user_id`, `role` (`app_role`), `created_at`. PK `user_id`; FK to `auth.users(id)`. Enum values: `customer`, `vendor`, `admin`. |
-| `stores` | `id`, `owner_id`, `name`, `slug`, `description`, `logo_url`, `phone`, `address`, `status`, timestamps. Owner and slug are unique. |
-| `vendor_verifications` | `id`, `store_id`, `submitted_by`, `status`, `business_name`, `document_path`, `reviewed_by`, `reviewed_at`, `review_notes`, `created_at`. |
-| `categories` | `id`, `name`, `slug`, `description`, `is_active`, `created_at`. Name and slug are unique. |
-| `products` | `id`, `store_id`, `category_id`, `name`, `slug`, `description`, `price`, `currency`, `stock_quantity`, `status`, timestamps. Includes positive-price, nonnegative-stock, NGN-only and status/name/slug checks. |
-| `product_images` | `id`, `product_id`, `image_url`, `alt_text`, `display_order`, `created_at`. |
+| `profiles` | User profile: `id`, `full_name`, `phone`, `avatar_url`, timestamps. No role column. |
+| `addresses` | User-owned address records; FK to profile. |
+| `user_roles` | Canonical authorization role: `customer`, `vendor`, `admin`. |
+| `stores` | Store owned by a user; states include pending, active and suspended. |
+| `vendor_verifications` | Application metadata and Storage object path; pending, approved and rejected states. |
+| `categories` | Product categories with `is_active`. |
+| `products` | Store-owned catalogue items, price, stock, category and status. |
+| `product_images` | Images associated with products. |
+| `audit_events` | Append-oriented audit history written by database trigger functions. |
 
-Foreign keys, primary keys, unique constraints, check constraints and observed indexes were inspected in the live catalog. This summary is not a substitute for the generated baseline SQL.
+The canonical role source is `public.user_roles.role`, not user-editable Auth metadata or a profile column.
 
-## Live functions and trigger
+## Migration history
 
-| Object | Live observation |
-| --- | --- |
-| `public.handle_new_user()` | SECURITY DEFINER trigger function. Creates a profile and role row when an Auth user is created. It maps registration intent `vendor` to vendor and all other values to customer. |
-| `public.review_vendor_verification(uuid,text,text)` | SECURITY DEFINER RPC. Checks `auth.uid()` against `user_roles.role = admin`, validates decision and pending state, updates verification, and activates the store on approval. |
-| `public.prevent_role_change()` | SECURITY DEFINER trigger function. Its body reads `OLD.role` / `NEW.role`. |
-| `prevent_profile_role_change` | BEFORE UPDATE trigger currently attached to `public.profiles`. The live `profiles` table has no `role` column. This is a confirmed schema/trigger mismatch and can cause profile updates to fail. |
+The live Supabase migration list contains these three Build 0.1 entries, and the matching SQL files are present in Git:
 
-## Live RLS and Storage observations
+- `20261215174603_prd_customer_first_vendor_approval`
+- `20261215174651_vendor_role_and_store_audit_trail`
+- `20261215181647_audit_vendor_verification_review`
 
-- RLS is enabled on all eight observed public tables.
-- Policies exist for profile/role/address ownership, active public catalog reads, vendor-owned stores/products/images, vendor verification submission and admin verification reads.
-- The `vendor-documents` Storage bucket exists and is private (`public = false`).
-- Storage object policies allow authenticated vendors to upload under their own user-ID folder and allow that vendor or an admin to read.
-- The bucket has no configured file-size limit or MIME allow-list in the live catalog.
-- The admin review RPC is executable by authenticated users but contains an internal database-role check. This is intentional for the current authenticated RPC call path; retain the check and test it.
-- Supabase security advisors report that the trigger-only SECURITY DEFINER functions `handle_new_user()` and `prevent_role_change()` are executable by anon/authenticated roles. Their direct EXECUTE grants should be removed; trigger invocation does not require those API grants.
+The original foundation schema still has no recovered, version-controlled baseline migration. Do not replay a fabricated baseline against the live project. Build 0.2 adds a follow-up access-control migration; it does not rewrite the three existing records.
 
-## Migration tracking
+## Identity and vendor approval
 
-- The Supabase migration-list tool returned no project migrations.
-- The live database does not have `supabase_migrations.schema_migrations`.
-- `storage.migrations` exists with eight rows, but it is Supabase Storage's internal migration table, not the project's CLI migration history.
-- The repository has no `supabase/` directory or migration SQL.
+- Public signup creates a `customer` role.
+- Vendor application submission does not itself grant selling access.
+- A customer may create their own pending store and submit a pending verification application.
+- The authenticated review RPC checks the caller's database role and only permits an administrator to approve or reject.
+- Approval promotes the applicant to `vendor` and activates the store in the same database transaction.
+- Product mutations remain restricted to approved vendor owners with an active store.
 
-## PRD alignment — do not silently reconcile
+## Storage: `vendor-documents`
 
-The Technical PRD describes a broader target model than the currently deployed foundation. Examples:
+The bucket is private. Its configured limit is 10 MiB, and accepted MIME types are PDF, JPEG and PNG.
 
-- PRD describes a role field on `profiles`; live implementation stores roles in `user_roles`.
-- PRD describes `vendors`, `vendor_documents`, and vendor-oriented foreign keys; live foundation uses `stores`, `vendor_verifications`, and a Storage bucket.
-- PRD describes address fields `address_line_1` / `address_line_2`; live table has `address_line`.
-- PRD's cart, inventory, orders, payments, commissions, settlements, fulfillment, review, dispute, notification and audit entities are not in the current live public schema.
+The Build 0.2 migration changes object policies so:
+- A customer applicant can upload only into their own pending store folder.
+- A customer applicant cannot download verification documents.
+- An approved vendor can read documents only for their own active store.
+- An administrator can read verification documents for review.
+- No public read policy is created.
 
-These are architecture/product decisions for later phases, not grounds to rename or create tables in a baseline migration. The baseline must faithfully represent the verified current database; future PRD-alignment changes need separate reviewed migrations.
+Object names follow `<user-id>/<store-id>/<random-file-name>.<extension>`.
 
-## Next migration work
+## Build 0.2 access-control changes
 
-See [Database migration audit and recovery plan](database-migration-audit.md) and [Supabase migration runbook](../supabase/README.md).
+The follow-up migration:
+- Revokes broad `PUBLIC`, `anon` and `authenticated` table privileges before re-granting only required operations.
+- Removes `TRUNCATE`, `REFERENCES` and `TRIGGER` from application-facing roles.
+- Restricts public reads to the active public catalogue.
+- Keeps user-role and audit-event writes outside direct API access.
+- Tightens Storage object read and upload policies.
+- Revokes direct API execution of trigger-only functions.
+- Retains authenticated execution of the review RPC because it performs an internal admin-role check.
+- Changes default privileges for `postgres` and `supabase_admin` so future public tables/functions do not automatically receive broad API grants.
+
+## Verification limits
+
+The Build 0.2 migration and tests are committed on a feature branch only. They have not been applied to production. GitHub Actions must validate the application changes, and the SQL regression test must be run against a disposable/staging database before production deployment.
+
+The initial schema baseline, full JWT-based customer/vendor/admin authorization tests, admin provisioning runbook, and production deployment remain separate completion gates.
