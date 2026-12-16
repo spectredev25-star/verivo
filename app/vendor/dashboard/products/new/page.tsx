@@ -21,6 +21,16 @@ export default async function NewProductPage() {
     redirect("/login");
   }
 
+  const { data: role, error: roleError } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (roleError || role?.role !== "vendor") {
+    redirect("/unauthorized");
+  }
+
   const { data: store, error: storeError } = await supabase
     .from("stores")
     .select("id, name, status")
