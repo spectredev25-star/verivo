@@ -4,7 +4,6 @@ const ALLOWED_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
   "image/png": "png",
-  "image/webp": "webp",
 };
 
 export type VerificationFile = Pick<File, "size" | "type">;
@@ -32,7 +31,7 @@ export function validateVerificationFile(
   if (!extension) {
     return {
       valid: false,
-      error: "Upload a PDF, JPEG, PNG, or WebP file.",
+      error: "Upload a PDF, JPEG, or PNG file.",
     };
   }
 
