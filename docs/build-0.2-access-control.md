@@ -119,11 +119,18 @@ The test file creates disposable Auth users and fixture rows inside a transactio
 
 The tests use the standard Supabase-supported pgTAP extension. The extension is enabled by the test file; it is not required by the production application.
 
-## Important compatibility finding
+## Application integration alignment
 
-The current repository's vendor onboarding and verification server actions still check for the vendor role before a user can create a pending store or submit verification. The current database model is customer-first: a new applicant is a customer until an administrator approves the application. The route layout also currently guards all /vendor/* pages as vendor-only.
+This branch aligns the existing Next.js onboarding flow with the customer-first database lifecycle:
 
-That is an application/database workflow mismatch, not a reason to weaken RLS. It must be corrected in the application integration before the full signup → pending store → document upload → admin approval journey can be considered end-to-end compatible.
+- Authenticated customers can reach the onboarding and verification pages; the shared vendor layout no longer blocks applicants before approval.
+- Store creation requires the customer role and redirects to verification.
+- Verification submission requires a customer role and a pending store, matching the database INSERT policy.
+- The verification page supports customer applicants and already-approved vendors.
+- Product creation pages retain a vendor-role check; product write APIs continue to require an active vendor store.
+- The upload validator and form accept only PDF, JPEG, and PNG, matching the private Storage bucket MIME allow-list.
+
+The database remains the final authorization boundary. Page guards are usability controls, not substitutes for RLS or Storage policies.
 
 ## Deployment and acceptance gates
 
