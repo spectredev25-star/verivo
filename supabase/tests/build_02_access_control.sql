@@ -77,6 +77,19 @@ begin
     raise exception 'Review RPC EXECUTE grants do not match the intended authenticated-only entry point';
   end if;
 
+
+  if not exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname = 'audit_vendor_verification_review'
+      and p.prosecdef
+      and coalesce(array_to_string(p.proconfig, ','), '') like '%search_path=""%'
+  ) then
+    raise exception 'Verification audit trigger must be SECURITY DEFINER with an empty search_path';
+  end if;
+
   if has_function_privilege('anon', 'public.handle_new_user()', 'EXECUTE')
      or has_function_privilege('authenticated', 'public.handle_new_user()', 'EXECUTE')
      or has_function_privilege('public', 'public.handle_new_user()', 'EXECUTE') then
