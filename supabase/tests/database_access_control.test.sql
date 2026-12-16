@@ -183,24 +183,24 @@ select throws_ok(
 );
 
 select throws_ok(
-  $ select public.review_vendor_verification(
-       '30000000-0000-0000-0000-000000000003',
-       'approved',
+  'select public.review_vendor_verification(
+       ''30000000-0000-0000-0000-000000000003'',
+       ''approved'',
        null
-     ) $,
+     )',
   'P0001',
   'Not authorized to review vendor applications',
   'Customer cannot approve their own vendor application'
 );
 
 select throws_ok(
-  $ insert into storage.objects (bucket_id, name, owner, owner_id)
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
      values (
-       'vendor-documents',
-       '10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001/forged.pdf',
-       '10000000-0000-0000-0000-000000000001',
-       '10000000-0000-0000-0000-000000000001'
-     ) $,
+       ''vendor-documents'',
+       ''10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001/forged.pdf'',
+       ''10000000-0000-0000-0000-000000000001'',
+       ''10000000-0000-0000-0000-000000000001''
+     )',
   '42501',
   'new row violates row-level security policy for table "objects"',
   'Applicant cannot upload into a different store folder'
