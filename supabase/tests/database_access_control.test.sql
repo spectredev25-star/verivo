@@ -307,7 +307,7 @@ select is(
   (select count(*)::bigint from storage.objects
    where bucket_id = 'vendor-documents'
      and name like '10000000-0000-0000-0000-00000000000%'),
-  3::bigint,
+  4::bigint,
   'Admin can read all vendor verification documents'
 );
 
