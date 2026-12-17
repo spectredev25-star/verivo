@@ -103,6 +103,18 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Image must be 4 MB or smaller.", 413);
   }
 
+  const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
+    "consume_product_image_upload_rate_limit",
+  );
+
+  if (rateLimitError) {
+    console.error("Product image upload rate-limit check failed:", rateLimitError.message);
+    return jsonError("Unable to validate upload permission. Please try again.", 500);
+  }
+  if (!uploadAllowed) {
+    return jsonError("Upload limit reached. Please wait ten minutes before uploading more images.", 429);
+  }
+
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -122,18 +134,6 @@ export async function POST(request: NextRequest, context: RouteContext) {
   const detected = detectProductImageType(bytes);
   if (!detected || file.type !== detected.mime) {
     return jsonError("Only valid JPEG, PNG, and WebP images are accepted.", 422);
-  }
-
-  const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
-    "consume_product_image_upload_rate_limit",
-  );
-
-  if (rateLimitError) {
-    console.error("Product image upload rate-limit check failed:", rateLimitError.message);
-    return jsonError("Unable to validate upload permission. Please try again.", 500);
-  }
-  if (!uploadAllowed) {
-    return jsonError("Upload limit reached. Please wait ten minutes before uploading more images.", 429);
   }
 
   const altInput = formData.get("alt_text");
