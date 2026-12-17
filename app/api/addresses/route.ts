@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: getAddressMutationStatus(error?.message ?? "Invalid address", error?.code) });
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
 
   const parsed = parseCustomerAddressPayload(body);
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
 
   if (error || !data) {
     console.error("Customer address creation failed:", error?.message);
-    return NextResponse.json({ error: "Unable to save this address. Check the details and try again." }, { status: 400 });
+    return NextResponse.json({ error: "Unable to save this address. Check the details and try again." }, { status: getAddressMutationStatus(error?.message ?? "Invalid address", error?.code) });
   }
 
   if (address.isDefault) {
