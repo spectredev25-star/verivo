@@ -38,6 +38,7 @@ export default async function ProductsPage() {
     `)
     .eq("status", "active")
     .eq("stores.status", "active")
+    .gt("stock_quantity", 0)
     .order("created_at", { ascending: false })
     .range(0, 23);
 
