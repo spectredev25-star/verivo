@@ -28,11 +28,16 @@ insert into auth.users (
   '71000000-0000-4000-8000-000000000003',
   'authenticated', 'authenticated', 'build21-cart-vendor@test.invalid', '',
   now(), '{"provider":"email","providers":["email"]}', '{}', now(), now()
+),
+(
+  '71000000-0000-4000-8000-000000000004',
+  'authenticated', 'authenticated', 'build21-cart-vendor-two@test.invalid', '',
+  now(), '{"provider":"email","providers":["email"]}', '{}', now(), now()
 );
 
 update public.user_roles
 set role = 'vendor'::public.app_role
-where user_id = '71000000-0000-4000-8000-000000000003';
+where user_id in ('71000000-0000-4000-8000-000000000003','71000000-0000-4000-8000-000000000004');
 
 insert into public.stores (id, owner_id, name, slug, status)
 values
@@ -40,7 +45,7 @@ values
  '71000000-0000-4000-8000-000000000003',
  'Build 2.1 Active Vendor', 'build-21-active-vendor', 'active'),
 ('72000000-0000-4000-8000-000000000002',
- '71000000-0000-4000-8000-000000000003',
+ '71000000-0000-4000-8000-000000000004',
  'Build 2.1 Suspended Vendor', 'build-21-suspended-vendor', 'suspended');
 
 insert into public.products (id, store_id, name, slug, price, currency, stock_quantity, status)
