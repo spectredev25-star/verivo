@@ -27,6 +27,7 @@ as $function$
   from public.inventory_reservation_events
   where order_id = p_order_id and event_type = p_event_type;
 $function$;
+grant execute on function pg_temp.inventory_event_count(uuid, text) to authenticated;
 
 
 insert into auth.users (
