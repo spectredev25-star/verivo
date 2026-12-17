@@ -200,7 +200,7 @@ select is(
 
 select throws_ok(
   $$insert into public.customer_carts (customer_id)
-    values ('71000000-0000-4000-8000-000000000003')$,
+    values ('71000000-0000-4000-8000-000000000003')$$,
   '42501', 'permission denied for table customer_carts',
   'Authenticated users cannot bypass cart creation RPC'
 );
