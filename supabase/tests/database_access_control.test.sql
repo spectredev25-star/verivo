@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(32);
+select plan(36);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -308,6 +308,31 @@ select throws_ok(
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
 
+select ok(
+  not has_column_privilege('anon', 'public.stores', 'owner_id', 'SELECT')
+  and not has_column_privilege('anon', 'public.stores', 'phone', 'SELECT')
+  and not has_column_privilege('anon', 'public.stores', 'address', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.stores', 'owner_id', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.stores', 'phone', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.stores', 'address', 'SELECT'),
+  'Anonymous and authenticated API roles cannot select private store columns'
+);
+
+select ok(
+  has_column_privilege('anon', 'public.stores', 'id', 'SELECT')
+  and has_column_privilege('anon', 'public.stores', 'name', 'SELECT')
+  and has_column_privilege('anon', 'public.stores', 'status', 'SELECT')
+  and has_column_privilege('authenticated', 'public.stores', 'name', 'SELECT'),
+  'Public catalogue roles retain the safe store columns required for discovery'
+);
+
+select throws_ok(
+  'select * from public.get_admin_vendor_store_details(array[''20000000-0000-0000-0000-000000000001'']::uuid[])',
+  'P0001',
+  'Not authorized to read vendor contact details',
+  'Non-admin cannot access the protected vendor contact details RPC'
+);
+
 select is(
   (select count(*)::bigint from public.profiles
    where id = '10000000-0000-0000-0000-000000000001'),
@@ -337,6 +362,11 @@ select throws_ok(
 -- Admin can read verification documents for review.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000005', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
+
+select lives_ok(
+  'select * from public.get_admin_vendor_store_details(array[''20000000-0000-0000-0000-000000000001'']::uuid[])',
+  'Admin can retrieve vendor contact details through the protected RPC'
+);
 
 select is(
   (select count(*)::bigint from public.profiles
