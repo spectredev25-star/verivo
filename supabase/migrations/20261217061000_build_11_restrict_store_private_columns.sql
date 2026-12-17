@@ -229,6 +229,48 @@ from public, anon, authenticated;
 grant execute on function public.is_my_store(uuid)
 to authenticated;
 
+create or replace function public.is_my_vendor_store(p_store_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select (select auth.uid()) is not null and exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = p_store_id
+      and s.owner_id = (select auth.uid())
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  );
+$function$;
+
+create or replace function public.is_my_customer_store(p_store_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select (select auth.uid()) is not null and exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = p_store_id
+      and s.owner_id = (select auth.uid())
+      and s.status = 'pending'
+      and ur.role = 'customer'::public.app_role
+  );
+$function$;
+
+revoke all on function public.is_my_vendor_store(uuid)
+from public, anon, authenticated;
+grant execute on function public.is_my_vendor_store(uuid) to authenticated;
+
+revoke all on function public.is_my_customer_store(uuid)
+from public, anon, authenticated;
+grant execute on function public.is_my_customer_store(uuid) to authenticated;
+
 -- Replace cross-table owner_id policy lookups with the guarded helper.
 drop policy if exists "Approved vendors can view their own products" on public.products;
 create policy "Approved vendors can view their own products"
@@ -236,11 +278,9 @@ on public.products for select to authenticated
 using (
   exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = products.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -250,21 +290,17 @@ on public.products for update to authenticated
 using (
   exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = products.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 )
 with check (
   exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = products.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -274,11 +310,9 @@ on public.products for delete to authenticated
 using (
   exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = products.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -289,11 +323,9 @@ with check (
   status = any(array['draft'::text, 'active'::text])
   and exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = products.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -304,11 +336,9 @@ using (
   exists (
     select 1 from public.products p
     join public.stores s on s.id = p.store_id
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where p.id = product_images.product_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -319,11 +349,9 @@ with check (
   exists (
     select 1 from public.products p
     join public.stores s on s.id = p.store_id
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where p.id = product_images.product_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -334,11 +362,9 @@ using (
   exists (
     select 1 from public.products p
     join public.stores s on s.id = p.store_id
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where p.id = product_images.product_id
-      and public.is_my_store(s.id)
+      and public.is_my_vendor_store(s.id)
       and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
   )
 );
 
@@ -352,11 +378,9 @@ with check (
   and reviewed_at is null
   and exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id = vendor_verifications.store_id
-      and public.is_my_store(s.id)
+      and public.is_my_customer_store(s.id)
       and s.status = 'pending'
-      and ur.role = 'customer'::public.app_role
   )
 );
 
@@ -369,11 +393,9 @@ with check (
   and (storage.foldername(name))[1] = (select auth.uid())::text
   and exists (
     select 1 from public.stores s
-    join public.user_roles ur on ur.user_id = (select auth.uid())
     where s.id::text = (storage.foldername(objects.name))[2]
-      and public.is_my_store(s.id)
+      and public.is_my_customer_store(s.id)
       and s.status = 'pending'
-      and ur.role = 'customer'::public.app_role
   )
 );
 
@@ -392,11 +414,10 @@ using (
       (storage.foldername(name))[1] = (select auth.uid())::text
       and exists (
         select 1 from public.stores s
-        join public.user_roles ur on ur.user_id = (select auth.uid())
-        where s.id::text = (storage.foldername(objects.name))[2]
-          and public.is_my_store(s.id)
+            where s.id::text = (storage.foldername(objects.name))[2]
+          and public.is_my_vendor_store(s.id)
           and s.status = 'active'
-          and ur.role = 'vendor'::public.app_role
+          
       )
     )
   )
@@ -424,12 +445,11 @@ using (
         select 1 from public.product_images pi
         join public.products p on p.id = pi.product_id
         join public.stores s on s.id = p.store_id
-        join public.user_roles ur on ur.user_id = (select auth.uid())
-        where pi.image_url = objects.name
+            where pi.image_url = objects.name
           and p.id::text = (storage.foldername(objects.name))[2]
-          and public.is_my_store(s.id)
+          and public.is_my_vendor_store(s.id)
           and s.status = 'active'
-          and ur.role = 'vendor'::public.app_role
+          
       )
     )
   )
