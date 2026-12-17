@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(27);
+select plan(32);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -100,6 +100,20 @@ insert into public.stores (
   '20000000-0000-0000-0000-000000000003',
   '10000000-0000-0000-0000-000000000001',
   'Build 02 Customer A Pending Store', 'build-02-customer-a', 'pending'
+);
+
+insert into public.products (
+  id, store_id, name, slug, price, currency, stock_quantity, status
+) values
+(
+  '50000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  'Build 1.1 Vendor A Product', 'build-11-vendor-a-product', 2500, 'NGN', 5, 'active'
+),
+(
+  '50000000-0000-0000-0000-000000000002',
+  '20000000-0000-0000-0000-000000000002',
+  'Build 1.1 Vendor B Product', 'build-11-vendor-b-product', 3500, 'NGN', 5, 'active'
 );
 
 insert into public.vendor_verifications (
@@ -220,6 +234,41 @@ select throws_ok(
 -- Vendor A: own verification records and own documents only.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+
+select lives_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
+   values (
+     ''product-images'',
+     ''10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000001/test-image.jpg'',
+     ''10000000-0000-0000-0000-000000000003'',
+     ''10000000-0000-0000-0000-000000000003''
+   )',
+  'Vendor A can upload an image under their own product path'
+);
+
+select lives_ok(
+  'insert into public.product_images (product_id, image_url, alt_text, display_order)
+   values (
+     ''50000000-0000-0000-0000-000000000001'',
+     ''10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000001/test-image.jpg'',
+     ''Test product image'',
+     0
+   )',
+  'Vendor A can attach an image record to their own product'
+);
+
+select throws_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
+   values (
+     ''product-images'',
+     ''10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000002/forged.jpg'',
+     ''10000000-0000-0000-0000-000000000003'',
+     ''10000000-0000-0000-0000-000000000003''
+   )',
+  '42501',
+  'new row violates row-level security policy for table "objects"',
+  'Vendor A cannot upload into Vendor B product path'
+);
 
 select is(
   (select count(*)::bigint from public.vendor_verifications
@@ -395,6 +444,25 @@ select ok(
   and not has_sequence_privilege('anon', 'public.build02_acl_probe_sequence_20261216', 'UPDATE')
   and not has_sequence_privilege('authenticated', 'public.build02_acl_probe_sequence_20261216', 'UPDATE'),
   'Future public sequences do not grant API-role privileges'
+);
+
+set local role anon;
+select set_config('request.jwt.claim.sub', '', true);
+select set_config('request.jwt.claims', '{}', true);
+
+select is(
+  (select count(*)::bigint from storage.objects
+   where bucket_id = 'product-images'
+     and name = '10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000001/test-image.jpg'),
+  1::bigint,
+  'Anonymous visitors can read images attached to active public listings'
+);
+
+reset role;
+
+select ok(
+  not (select public from storage.buckets where id = 'product-images'),
+  'Product images are stored in a private bucket'
 );
 
 select * from finish();
