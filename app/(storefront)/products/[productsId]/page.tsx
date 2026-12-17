@@ -68,6 +68,7 @@ export default async function ProductDetailPage({
   const store = product.stores as unknown as {
     id: string;
     name: string;
+    slug: string;
     status: string;
   };
 
