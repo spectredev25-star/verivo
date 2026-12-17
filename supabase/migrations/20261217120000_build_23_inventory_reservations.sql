@@ -125,6 +125,26 @@ create table if not exists public.inventory_reservation_events (
 create index if not exists inventory_reservation_events_order_idx
   on public.inventory_reservation_events(order_id, created_at);
 
+create or replace function public.reject_inventory_reservation_event_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  raise exception 'Inventory reservation events are append-only' using errcode = 'P0001';
+end;
+$function$;
+
+revoke all on function public.reject_inventory_reservation_event_mutation()
+  from public, anon, authenticated, service_role;
+
+drop trigger if exists inventory_reservation_events_append_only
+  on public.inventory_reservation_events;
+create trigger inventory_reservation_events_append_only
+before update or delete on public.inventory_reservation_events
+for each row
+execute function public.reject_inventory_reservation_event_mutation();
+
 -- All inventory and reservation state is server-controlled. Authenticated users
 -- may read only their own order/reservation summaries; they cannot write these tables.
 alter table public.orders enable row level security;
