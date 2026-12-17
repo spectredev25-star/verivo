@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ShoppingCart, CheckCircle2 } from "lucide-react";
 
 export default function AddToCartButton({
@@ -60,7 +61,7 @@ export default function AddToCartButton({
         {message ? <CheckCircle2 size={17} /> : <ShoppingCart size={17} />}
         {adding ? "Adding..." : message ? "Added to cart" : "Add to cart"}
       </button>
-      {message && <p role="status" className="text-xs text-emerald-400">{message} <a className="underline" href="/cart">View cart</a></p>}
+      {message && <p role="status" className="text-xs text-emerald-400">{message} <Link className="underline" href="/cart">View cart</Link></p>}
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
     </div>
   );
