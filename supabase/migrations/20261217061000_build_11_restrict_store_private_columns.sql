@@ -199,55 +199,6 @@ grant execute on function public.get_my_store_summary()
 to authenticated;
 
 
--- RLS policies in other tables must not need direct SELECT access to the
--- private stores.owner_id column. This guarded helper answers only whether
--- the authenticated customer/vendor owns the supplied store ID.
-create or replace function public.is_my_store(p_store_id uuid)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $function$
-  select
-    (select auth.uid()) is not null
-    and exists (
-      select 1
-      from public.stores s
-      join public.user_roles ur on ur.user_id = (select auth.uid())
-      where s.id = p_store_id
-        and s.owner_id = (select auth.uid())
-        and ur.role = any(array[
-          'customer'::public.app_role,
-          'vendor'::public.app_role
-        ])
-    );
-$function$;
-
-revoke all on function public.is_my_store(uuid)
-from public, anon, authenticated;
-grant execute on function public.is_my_store(uuid)
-to authenticated;
-
-create or replace function public.has_app_role(p_role public.app_role)
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $function$
-  select (select auth.uid()) is not null and exists (
-    select 1 from public.user_roles ur
-    where ur.user_id = (select auth.uid())
-      and ur.role = p_role
-  );
-$function$;
-
-revoke all on function public.has_app_role(public.app_role)
-from public, anon, authenticated;
-grant execute on function public.has_app_role(public.app_role)
-to authenticated;
-
 create or replace function public.is_my_vendor_store(p_store_id uuid)
 returns boolean
 language sql
