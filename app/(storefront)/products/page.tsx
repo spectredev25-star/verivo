@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import { resolveProductImageUrl } from "@/libs/api/public-products";
+import StorefrontHeader from "@/components/storefront/storefront-header";
 
 export default async function ProductsPage() {
   const cookieStore = await cookies();
@@ -62,38 +63,7 @@ export default async function ProductsPage() {
 
   return (
     <main className="min-h-screen bg-[#0b1120] text-[#F5F1E8]">
-      <header className="border-b border-[#292621] bg-[#0b1120]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="text-2xl font-bold tracking-tight text-[#E5C76B]"
-          >
-            Verivo
-          </Link>
-
-          <nav className="hidden items-center gap-8 text-sm text-[#A8A29A] md:flex">
-            <Link href="/" className="transition hover:text-[#F5F1E8]">
-              Home
-            </Link>
-            <Link
-              href="/products"
-              className="font-medium text-[#F5F1E8]"
-            >
-              Shop
-            </Link>
-            <Link href="/login" className="transition hover:text-[#F5F1E8]">
-              Login
-            </Link>
-          </nav>
-
-          <Link
-            href="/register"
-            className="rounded-full bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]"
-          >
-            Create account
-          </Link>
-        </div>
-      </header>
+      <StorefrontHeader />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -176,7 +146,7 @@ export default async function ProductsPage() {
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                         unoptimized
-                        className="object-contain p-4 transition duration-300 group-hover:scale-105"
+                        className="object-cover transition duration-300 group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E5C76B]/20 bg-[#D4AF37]/10 text-2xl font-bold text-[#E5C76B]">
