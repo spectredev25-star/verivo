@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(44);
+select plan(45);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
