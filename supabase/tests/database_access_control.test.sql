@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(38);
+select plan(41);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -172,6 +172,13 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
+select throws_ok(
+  'select public.consume_product_image_upload_rate_limit()',
+  'P0001',
+  'Vendor upload access required',
+  'Customer role cannot consume vendor image upload allowance'
+);
+
 select is(
   (select count(*)::bigint from public.addresses
    where user_id = '10000000-0000-0000-0000-000000000002'),
@@ -234,6 +241,19 @@ select throws_ok(
 -- Vendor A: own verification records and own documents only.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+
+select is(
+  (select bool_and(public.consume_product_image_upload_rate_limit())
+   from generate_series(1, 20)),
+  true,
+  'Vendor can upload twenty images within the ten-minute window'
+);
+
+select is(
+  public.consume_product_image_upload_rate_limit(),
+  false,
+  'The twenty-first upload within ten minutes is rate limited'
+);
 
 select lives_ok(
   'insert into storage.objects (bucket_id, name, owner, owner_id)
