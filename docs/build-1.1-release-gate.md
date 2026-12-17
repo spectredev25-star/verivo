@@ -8,5 +8,5 @@ Before merge/deployment:
 5. Verify direct Storage uploads and direct `product_images` inserts from an authenticated vendor are denied.
 6. Verify anonymous visitors can view images only for active listings in active stores.
 7. Verify vendor/customer store lookups still work through `get_my_store_summary()` and admin contact lookup works only through the admin-checked RPC.
-8. Resolve the stock eligibility decision against Technical PRD v1.0 §16 before merge.
+8. Confirm public catalogue, detail, product-image metadata, and Storage RLS all exclude out-of-stock products.
 9. Apply migrations to production only after the PR is approved and merged.
