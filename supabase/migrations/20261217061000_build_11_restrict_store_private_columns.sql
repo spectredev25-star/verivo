@@ -2,7 +2,7 @@
 -- Public storefront queries retain only the fields required to identify an
 -- active store. Admin-only contact details are returned through a guarded RPC.
 
-revoke select on table public.stores from anon, authenticated;
+revoke select on table public.stores from public, anon, authenticated;
 grant select (id, name, slug, description, logo_url, status)
 on table public.stores to anon, authenticated;
 
