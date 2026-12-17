@@ -60,7 +60,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
 
   if (error) {
     console.error("Customer address update failed:", error.message);
-    return NextResponse.json({ error: "Unable to update this address." }, { status: getAddressMutationStatus(error.message) });
+    return NextResponse.json({ error: "Unable to update this address." }, { status: getAddressMutationStatus(error.message, error.code) });
   }
   if (!data) return NextResponse.json({ error: "Address not found." }, { status: 404 });
 
