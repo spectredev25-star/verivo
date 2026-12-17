@@ -62,8 +62,9 @@ describe("customer addresses API", () => {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
+      then: (resolve: (value: unknown) => unknown) =>
+        Promise.resolve({ data: [savedAddress], error: null }).then(resolve),
     };
-    query.order.mockResolvedValue({ data: [savedAddress], error: null });
     const from = vi.fn().mockReturnValue(query);
     mockContext({ from });
 
