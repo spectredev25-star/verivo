@@ -392,6 +392,9 @@ begin
 end;
 $function$;
 
+revoke all on function public.reserve_order_inventory(uuid) from public, anon, authenticated;
+grant execute on function public.reserve_order_inventory(uuid) to authenticated;
+
 -- These state transitions are restricted to trusted backend/database workers.
 create or replace function public.convert_order_inventory_reservations(p_order_id uuid)
 returns jsonb
