@@ -86,20 +86,6 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Product not found or access denied.", 404);
   }
 
-  const { count, error: countError } = await supabase
-    .from("product_images")
-    .select("id", { count: "exact", head: true })
-    .eq("product_id", productId);
-
-  if (countError) {
-    console.error("Product image count failed:", countError.message);
-    return jsonError("Unable to validate image capacity.", 500);
-  }
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > MAX_PRODUCT_IMAGE_BYTES + 64 * 1024) {
-    return jsonError("Image must be 4 MB or smaller.", 413);
-  }
-
   const { data: uploadAllowed, error: rateLimitError } = await supabase.rpc(
     "consume_product_image_upload_rate_limit",
   );
@@ -112,6 +98,20 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Upload limit reached. Please wait ten minutes before uploading more images.", 429);
   }
 
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > MAX_PRODUCT_IMAGE_BYTES + 64 * 1024) {
+    return jsonError("Image must be 4 MB or smaller.", 413);
+  }
+
+  const { count, error: countError } = await supabase
+    .from("product_images")
+    .select("id", { count: "exact", head: true })
+    .eq("product_id", productId);
+
+  if (countError) {
+    console.error("Product image count failed:", countError.message);
+    return jsonError("Unable to validate image capacity.", 500);
+  }
   let formData: FormData;
   try {
     formData = await request.formData();
