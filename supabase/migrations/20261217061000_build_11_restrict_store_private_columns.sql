@@ -229,6 +229,25 @@ from public, anon, authenticated;
 grant execute on function public.is_my_store(uuid)
 to authenticated;
 
+create or replace function public.has_app_role(p_role public.app_role)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select (select auth.uid()) is not null and exists (
+    select 1 from public.user_roles ur
+    where ur.user_id = (select auth.uid())
+      and ur.role = p_role
+  );
+$function$;
+
+revoke all on function public.has_app_role(public.app_role)
+from public, anon, authenticated;
+grant execute on function public.has_app_role(public.app_role)
+to authenticated;
+
 create or replace function public.is_my_vendor_store(p_store_id uuid)
 returns boolean
 language sql
@@ -454,3 +473,53 @@ using (
     )
   )
 );
+
+
+-- Admin and applicant/vendor RLS checks also use guarded role helpers so
+-- API roles never need direct SELECT privileges on the internal user_roles table.
+drop policy if exists "Admins can view all stores" on public.stores;
+create policy "Admins can view all stores"
+on public.stores for select to authenticated
+using (public.has_app_role('admin'::public.app_role));
+
+drop policy if exists "Applicants and vendors can update their own store details" on public.stores;
+create policy "Applicants and vendors can update their own store details"
+on public.stores for update to authenticated
+using (
+  owner_id = (select auth.uid())
+  and (
+    public.has_app_role('customer'::public.app_role)
+    or public.has_app_role('vendor'::public.app_role)
+  )
+)
+with check (
+  owner_id = (select auth.uid())
+  and (
+    public.has_app_role('customer'::public.app_role)
+    or public.has_app_role('vendor'::public.app_role)
+  )
+);
+
+drop policy if exists "Customers can create their own pending store" on public.stores;
+create policy "Customers can create their own pending store"
+on public.stores for insert to authenticated
+with check (
+  owner_id = (select auth.uid())
+  and status = 'pending'
+  and public.has_app_role('customer'::public.app_role)
+);
+
+drop policy if exists "Admins can view all applicant profiles" on public.profiles;
+create policy "Admins can view all applicant profiles"
+on public.profiles for select to authenticated
+using (public.has_app_role('admin'::public.app_role));
+
+drop policy if exists "Admins can view all vendor verifications" on public.vendor_verifications;
+create policy "Admins can view all vendor verifications"
+on public.vendor_verifications for select to authenticated
+using (public.has_app_role('admin'::public.app_role));
+
+drop policy if exists "Admins can view audit events" on public.audit_events;
+create policy "Admins can view audit events"
+on public.audit_events for select to authenticated
+using (public.has_app_role('admin'::public.app_role));
