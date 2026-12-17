@@ -174,12 +174,7 @@ using (
     where o.id = inventory_reservations.order_id
       and (
         o.customer_id = (select auth.uid())
-        or exists (
-          select 1 from public.stores s
-          where s.id = o.vendor_id
-            and s.owner_id = (select auth.uid())
-            and (select public.has_app_role('vendor'::public.app_role))
-        )
+        or (select public.is_my_vendor_store(o.vendor_id))
         or (select public.has_app_role('admin'::public.app_role))
       )
   )
