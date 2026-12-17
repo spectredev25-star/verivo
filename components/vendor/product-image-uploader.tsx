@@ -52,7 +52,7 @@ export default function ProductImageUploader({ productId }: Props) {
       <h2 className="text-lg font-semibold text-[#F5F1E8]">Product images</h2>
       <p className="mt-2 text-sm leading-6 text-[#A8A29A]">
         Upload JPEG, PNG, or WebP images in batches of up to five. Each image
-        must be 5 MB or smaller. Files are validated again by the server.
+        must be 4 MB or smaller. Files are validated again by the server.
       </p>
 
       <label className="mt-5 block text-sm font-medium text-[#E7E3D9]" htmlFor="product-images">
@@ -72,8 +72,8 @@ export default function ProductImageUploader({ productId }: Props) {
             setFiles([]);
             return;
           }
-          if (selected.some((file) => file.size > 5 * 1024 * 1024)) {
-            setError("Each image must be 5 MB or smaller.");
+          if (selected.some((file) => file.size > 4 * 1024 * 1024)) {
+            setError("Each image must be 4 MB or smaller.");
             setFiles([]);
             return;
           }

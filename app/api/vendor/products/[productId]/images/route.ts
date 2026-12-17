@@ -100,7 +100,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (declaredLength > MAX_PRODUCT_IMAGE_BYTES + 64 * 1024) {
-    return jsonError("Image must be 5 MB or smaller.", 413);
+    return jsonError("Image must be 4 MB or smaller.", 413);
   }
 
   let formData: FormData;
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Choose an image to upload.", 400);
   }
   if (file.size < 1 || file.size > MAX_PRODUCT_IMAGE_BYTES) {
-    return jsonError("Image must be between 1 byte and 5 MB.", 413);
+    return jsonError("Image must be between 1 byte and 4 MB.", 413);
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());

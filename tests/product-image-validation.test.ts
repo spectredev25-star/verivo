@@ -35,6 +35,6 @@ describe("product image validation", () => {
   });
 
   it("sets a bounded upload size", () => {
-    expect(MAX_PRODUCT_IMAGE_BYTES).toBe(5 * 1024 * 1024);
+    expect(MAX_PRODUCT_IMAGE_BYTES).toBe(4 * 1024 * 1024);
   });
 });

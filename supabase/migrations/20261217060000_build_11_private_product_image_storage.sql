@@ -9,7 +9,7 @@ values (
   'product-images',
   'product-images',
   false,
-  5242880,
+  4194304,
   array['image/jpeg', 'image/png', 'image/webp']::text[]
 )
 on conflict (id) do update

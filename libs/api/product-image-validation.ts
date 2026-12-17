@@ -1,4 +1,4 @@
-export const MAX_PRODUCT_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_PRODUCT_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export type ProductImageType = {
   mime: "image/jpeg" | "image/png" | "image/webp";

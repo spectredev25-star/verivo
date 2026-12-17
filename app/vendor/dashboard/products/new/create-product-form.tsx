@@ -228,7 +228,7 @@ export default function CreateProductForm({ categories }: Props) {
           onChange={(event) => setImageFiles(Array.from(event.target.files ?? []).slice(0, 5))}
           className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-[#D4AF37] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#080B12]`}
         />
-        <p className="mt-2 text-xs text-[#626977]">Up to five JPEG, PNG, or WebP images. Maximum 5 MB each; the server validates every file.</p>
+        <p className="mt-2 text-xs text-[#626977]">Up to five JPEG, PNG, or WebP images. Maximum 4 MB each; the server validates every file.</p>
         {imageFiles.length > 0 && <p className="mt-2 text-xs text-[#A8A29A]">{imageFiles.length} image(s) selected.</p>}
       </div>
 
