@@ -42,3 +42,69 @@ revoke all on function public.get_admin_vendor_store_details(uuid[])
 from public, anon, authenticated;
 grant execute on function public.get_admin_vendor_store_details(uuid[])
 to authenticated;
+
+
+-- A small database-backed sliding-window limiter for product image uploads.
+-- This is shared across serverless instances and does not rely on process memory.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.product_image_upload_rate_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null,
+  upload_count integer not null default 0 check (upload_count >= 0),
+  updated_at timestamptz not null default now()
+);
+
+alter table private.product_image_upload_rate_limits enable row level security;
+revoke all on table private.product_image_upload_rate_limits
+from public, anon, authenticated;
+
+create or replace function public.consume_product_image_upload_rate_limit()
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid;
+  v_upload_count integer;
+begin
+  v_user_id := (select auth.uid());
+
+  if v_user_id is null or not exists (
+    select 1
+    from public.user_roles ur
+    where ur.user_id = v_user_id
+      and ur.role = 'vendor'::public.app_role
+  ) then
+    raise exception 'Vendor upload access required';
+  end if;
+
+  insert into private.product_image_upload_rate_limits as limits (
+    user_id, window_started_at, upload_count, updated_at
+  )
+  values (v_user_id, now(), 1, now())
+  on conflict (user_id) do update
+  set
+    window_started_at = case
+      when limits.window_started_at <= now() - interval '10 minutes'
+        then now()
+      else limits.window_started_at
+    end,
+    upload_count = case
+      when limits.window_started_at <= now() - interval '10 minutes'
+        then 1
+      else least(limits.upload_count + 1, 21)
+    end,
+    updated_at = now()
+  returning upload_count into v_upload_count;
+
+  return v_upload_count <= 20;
+end;
+$function$;
+
+revoke all on function public.consume_product_image_upload_rate_limit()
+from public, anon, authenticated;
+grant execute on function public.consume_product_image_upload_rate_limit()
+to authenticated;
