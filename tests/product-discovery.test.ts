@@ -29,7 +29,7 @@ describe("product discovery query validation", () => {
 
   it("bounds search text and rejects control characters", () => {
     expect(parseProductDiscoveryParams(new URLSearchParams({ q: "x".repeat(101) })).valid).toBe(false);
-    expect(parseProductDiscoveryParams(new URLSearchParams({ q: "rice\\nwatch" })).valid).toBe(false);
+    expect(parseProductDiscoveryParams(new URLSearchParams({ q: "rice\nwatch" })).valid).toBe(false);
     expect(parseProductDiscoveryParams(new URLSearchParams({ q: "rice watch" })).valid).toBe(true);
   });
 
