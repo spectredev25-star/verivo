@@ -12,9 +12,9 @@ Public API responses expose only product fields, public store ID/name, public ca
 
 Vendors can select images during product creation or from the product edit screen. The upload route verifies the authenticated Supabase user, the authoritative `user_roles` record, active store ownership, and ownership of the target product. It does not trust client-supplied vendor IDs, paths, or filenames.
 
-The server accepts JPEG, PNG, and WebP only, verifies the file signature against the declared MIME type, and enforces a 4 MiB maximum. The 4 MiB cap leaves room for multipart overhead under Vercel Functions' documented 4.5 MB request-body limit. No service-role key is used.
+The server accepts JPEG, PNG, and WebP only, verifies the file signature against the declared MIME type, and enforces a 4 MiB maximum. The 4 MiB cap leaves room for multipart overhead under Vercel Functions' documented 4.5 MB request-body limit. After authentication, role, store, product ownership, file-size, and signature checks, the route writes the object and image metadata using a server-only Supabase service-role client. The key is never imported into client components or returned to the browser. The deployment must provide `SUPABASE_SERVICE_ROLE_KEY` as a server-side environment secret.
 
-Files are stored under a server-generated path in the private `product-images` bucket. The database stores the object path in the existing `product_images.image_url` field. Public storefront pages request short-lived signed URLs; Storage RLS allows reads only for images attached to active products in active stores. An active vendor can also read images attached to their own store's products.
+Files are stored under a server-generated path in the private `product-images` bucket. The database stores the object path in the existing `product_images.image_url` field. Public storefront pages request short-lived signed URLs; Storage RLS allows reads only for images attached to active products in active stores. An active vendor can also read images attached to their own store's products. Direct client INSERT access to `storage.objects` and `product_images` is revoked, so clients cannot bypass backend file validation.
 
 The existing `vendor-documents` bucket remains private and its policies are not modified. Existing absolute HTTP(S) image URLs continue to render during the transition; new uploads use private object paths and signed URLs.
 
@@ -24,7 +24,7 @@ The existing `vendor-documents` bucket remains private and its policies are not 
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm build`
-- `supabase test db` — includes regression assertions for own-product upload, cross-vendor path denial, public access to eligible listing images, and private bucket configuration.
+- `supabase test db` — includes regression assertions for direct client upload denial, direct metadata insert denial, server-side service-role writes, public access to eligible listing images, upload throttling, and private bucket configuration.
 
 The Storage migration is version-controlled in `supabase/migrations`. Apply it to the live Supabase project only after this pull request is reviewed and merged.
 
@@ -37,3 +37,6 @@ The live `stores` table previously granted `anon` and `authenticated` broad SELE
 ## Upload throttling
 
 Uploads are limited to 20 attempts per authenticated vendor in a rolling ten-minute window. The counter is stored in a private PostgreSQL schema and updated atomically by a SECURITY DEFINER function, so limits are shared across serverless instances rather than held in process memory. The function independently checks the authoritative vendor role. The API returns HTTP 429 when the limit is reached.
+
+
+The owner-scoped `get_my_store_summary()` RPC keeps vendor/customer pages working after the private `stores.owner_id` column is removed from public SELECT privileges. It returns only the caller's own store ID, name, slug, and status.
