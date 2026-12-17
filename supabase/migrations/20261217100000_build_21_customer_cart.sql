@@ -13,7 +13,7 @@ create table if not exists public.customer_cart_items (
   id uuid primary key default gen_random_uuid(),
   cart_id uuid not null references public.customer_carts(id) on delete cascade,
   product_id uuid not null references public.products(id) on delete cascade,
-  quantity integer not null check (quantity > 0),
+  quantity integer not null check (quantity between 1 and 1000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint customer_cart_items_cart_product_key unique (cart_id, product_id)
@@ -166,13 +166,14 @@ begin
     raise exception 'Invalid cart quantity';
   end if;
 
-  select c.id, i.product_id
-    into v_cart_id, v_product_id
+  -- Read the product reference without taking a cart lock. All mutation
+  -- functions acquire locks in product -> cart -> item order to avoid deadlocks.
+  select i.product_id
+    into v_product_id
   from public.customer_cart_items i
   join public.customer_carts c on c.id = i.cart_id
   where i.id = p_cart_item_id
-    and c.customer_id = v_user_id
-  for update of i, c;
+    and c.customer_id = v_user_id;
 
   if not found then
     raise exception 'Cart item not found';
@@ -195,6 +196,19 @@ begin
 
   if p_quantity > v_stock then
     raise exception 'Requested quantity exceeds available stock';
+  end if;
+
+  select c.id
+    into v_cart_id
+  from public.customer_cart_items i
+  join public.customer_carts c on c.id = i.cart_id
+  where i.id = p_cart_item_id
+    and i.product_id = v_product_id
+    and c.customer_id = v_user_id
+  for update of i, c;
+
+  if not found then
+    raise exception 'Cart item not found';
   end if;
 
   update public.customer_cart_items
