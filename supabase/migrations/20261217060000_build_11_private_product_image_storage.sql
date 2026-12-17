@@ -38,6 +38,7 @@ using (
       join public.stores s on s.id = p.store_id
       where pi.image_url = objects.name
         and p.status = 'active'
+        and p.stock_quantity > 0
         and s.status = 'active'
     )
     or exists (
