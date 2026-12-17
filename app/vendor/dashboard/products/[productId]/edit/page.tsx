@@ -43,11 +43,7 @@ export default async function EditProductPage({
   }
 
   // 3. Find the store owned by this vendor.
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, name, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError || !store) {
     redirect("/vendor/onboarding");
