@@ -39,6 +39,12 @@ const navigation = [
     icon: ShoppingBag,
   },
   {
+    label: "Cart",
+    description: "Your saved shopping items",
+    href: "/cart",
+    icon: ShoppingCart,
+  },
+  {
     label: "My Orders",
     description: "Track your purchases",
     href: "/orders",
