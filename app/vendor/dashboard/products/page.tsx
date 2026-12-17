@@ -72,11 +72,7 @@ export default async function VendorProductsPage() {
   if (roleError) throw new Error("Unable to verify your vendor account.");
   if (roleRecord?.role !== "vendor") redirect("/");
 
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, name, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError) throw new Error("Unable to load your store.");
   if (!store) redirect("/vendor/onboarding");
