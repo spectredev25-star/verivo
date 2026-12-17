@@ -143,7 +143,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                     <div className="p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="rounded-full bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-400">In stock</span>
-                        <span className="text-xs text-[#A8A29A]">{product.vendor.name}</span>
+                        <Link href={`/stores/${product.vendor.slug}`} className="text-xs text-[#A8A29A] transition hover:text-[#E5C76B]">{product.vendor.name}</Link>
                       </div>
                       {product.category && <p className="mt-3 text-xs text-[#E5C76B]">{product.category.name}</p>}
                       <h2 className="mt-3 text-xl font-semibold text-[#F5F1E8] transition group-hover:text-[#E5C76B]">{product.name}</h2>
