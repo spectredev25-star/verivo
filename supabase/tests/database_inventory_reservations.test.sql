@@ -96,13 +96,13 @@ select is((select count(*)::integer from public.inventory_reservations where ord
 
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000002',true);
 select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
-select throws_ok($select public.reserve_order_inventory('86000000-0000-4000-8000-000000000002')$,'P0001','Insufficient available inventory','Customer B cannot reserve the already reserved final unit');
+select throws_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000002')$$,'P0001','Insufficient available inventory','Customer B cannot reserve the already reserved final unit');
 select is((select count(*)::integer from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000002'),0,'Rejected oversell creates no reservation');
-select throws_ok($select public.reserve_order_inventory('86000000-0000-4000-8000-000000000001')$,'P0002','Order not found','Customer B cannot reserve Customer A order');
+select throws_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000001')$$,'P0002','Order not found','Customer B cannot reserve Customer A order');
 
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
-select throws_ok($select public.reserve_order_inventory('86000000-0000-4000-8000-000000000005')$,'P0001','Insufficient available inventory','A multi-item order fails when any requested product is unavailable');
+select throws_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000005')$$,'P0001','Insufficient available inventory','A multi-item order fails when any requested product is unavailable');
 select is((select available_quantity from public.test_inventory_counters('85000000-0000-4000-8000-000000000002')),3,'Failed multi-item reservation rolls back earlier product deductions');
 select is((select count(*)::integer from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000005'),0,'Failed multi-item reservation leaves no partial reservation rows');
 
