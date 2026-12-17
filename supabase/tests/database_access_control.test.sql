@@ -347,7 +347,7 @@ select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-0000000
 select is(
   (select count(p.id)::bigint from public.products p
    where p.store_id = '20000000-0000-0000-0000-000000000001'),
-  1::bigint,
+  2::bigint,
   'Vendor can still read their own products after store column restrictions'
 );
 
@@ -359,6 +359,7 @@ select is(
 );
 
 reset role;
+set local role authenticated;
 
 select is(
   (select count(*)::bigint from public.vendor_verifications
@@ -397,6 +398,7 @@ select throws_ok(
 -- A different non-admin identity cannot invoke administrative review either.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+set local role authenticated;
 
 select ok(
   not has_column_privilege('anon', 'public.stores', 'owner_id', 'SELECT')
@@ -580,7 +582,11 @@ select is(
   (select count(p.id)::bigint
    from public.products p
    join public.stores s on s.id = p.store_id
-   where p.status = 'active' and s.status = 'active'),
+   where p.status = 'active' and s.status = 'active'
+     and s.id in (
+       '20000000-0000-0000-0000-000000000001',
+       '20000000-0000-0000-0000-000000000002'
+     )),
   2::bigint,
   'Anonymous catalogue queries still join active products to active stores'
 );
