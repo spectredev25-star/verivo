@@ -424,11 +424,7 @@ on storage.objects for select to authenticated
 using (
   bucket_id = 'vendor-documents'
   and (
-    exists (
-      select 1 from public.user_roles ur
-      where ur.user_id = (select auth.uid())
-        and ur.role = 'admin'::public.app_role
-    )
+    public.has_app_role('admin'::public.app_role)
     or (
       (storage.foldername(name))[1] = (select auth.uid())::text
       and exists (
