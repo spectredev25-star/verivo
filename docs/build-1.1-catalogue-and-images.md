@@ -16,7 +16,7 @@ The server accepts JPEG, PNG, and WebP only, verifies the file signature against
 
 Files are stored under a server-generated path in the private `product-images` bucket. The database stores the object path in the existing `product_images.image_url` field. Public storefront pages request short-lived signed URLs; Storage RLS allows reads only for images attached to active products in active stores. An active vendor can also read images attached to their own store's products.
 
-The existing `vendor-documents` bucket remains private and its policies are not modified.
+The existing `vendor-documents` bucket remains private and its policies are not modified. Existing absolute HTTP(S) image URLs continue to render during the transition; new uploads use private object paths and signed URLs.
 
 ## Verification
 
