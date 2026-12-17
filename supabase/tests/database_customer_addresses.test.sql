@@ -134,10 +134,12 @@ select throws_ok(
 
 select throws_ok(
   $$insert into public.addresses (
-    user_id, label, recipient_name, phone, address_line, city, state, country, is_default
+    user_id, label, recipient_name, phone, address_line, city, state, country,
+    latitude, longitude, is_default
   ) values (
     '81000000-0000-4000-8000-000000000001', 'Bad coordinates', 'Ada Lovelace',
-    '+234 801 234 5678', '1 Example Road', 'Lokoja', 'Kogi', 'Nigeria', false
+    '+234 801 234 5678', '1 Example Road', 'Lokoja', 'Kogi', 'Nigeria',
+    7.8, null, false
   ) returning id$$,
   '23514', null,
   'Database rejects an incomplete latitude/longitude pair'
