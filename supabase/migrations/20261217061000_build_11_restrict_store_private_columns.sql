@@ -6,6 +6,42 @@ revoke select on table public.stores from public, anon, authenticated;
 grant select (id, name, slug, description, logo_url, status)
 on table public.stores to anon, authenticated;
 
+-- Public Data API access is constrained at the database layer as well as
+-- in the server catalogue queries. Active products with zero stock are not
+-- publicly discoverable, and their image metadata is not publicly readable.
+drop policy if exists "Public can view active products" on public.products;
+create policy "Public can view eligible in-stock products"
+on public.products
+for select
+to anon, authenticated
+using (
+  status = 'active'
+  and stock_quantity > 0
+  and exists (
+    select 1
+    from public.stores s
+    where s.id = products.store_id
+      and s.status = 'active'
+  )
+);
+
+drop policy if exists "Public can view images of active products" on public.product_images;
+create policy "Public can view images of eligible in-stock products"
+on public.product_images
+for select
+to anon, authenticated
+using (
+  exists (
+    select 1
+    from public.products p
+    join public.stores s on s.id = p.store_id
+    where p.id = product_images.product_id
+      and p.status = 'active'
+      and p.stock_quantity > 0
+      and s.status = 'active'
+  )
+);
+
 -- Product image metadata is written only after the backend validates the
 -- uploaded bytes and verifies ownership. Direct Data API inserts are denied.
 revoke insert on table public.product_images from public, anon, authenticated;
