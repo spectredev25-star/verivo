@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(45);
+select plan(46);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -280,6 +280,29 @@ select is(
   'The twenty-first upload within ten minutes is rate limited'
 );
 
+select throws_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id)
+   values (
+     ''product-images'',
+     ''10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000001/direct-upload.jpg'',
+     ''10000000-0000-0000-0000-000000000003'',
+     ''10000000-0000-0000-0000-000000000003''
+   )',
+  '42501',
+  'new row violates row-level security policy for table "objects"',
+  'Vendor A cannot bypass backend image validation with direct Storage uploads'
+);
+
+select ok(
+  not has_table_privilege('authenticated', 'public.product_images', 'INSERT')
+  and not has_column_privilege('authenticated', 'public.product_images', 'image_url', 'INSERT')
+  and not has_table_privilege('anon', 'public.product_images', 'INSERT'),
+  'Client API roles cannot insert product image metadata directly'
+);
+
+reset role;
+set local role service_role;
+
 select lives_ok(
   'insert into storage.objects (bucket_id, name, owner, owner_id)
    values (
@@ -288,7 +311,7 @@ select lives_ok(
      ''10000000-0000-0000-0000-000000000003'',
      ''10000000-0000-0000-0000-000000000003''
    )',
-  'Vendor A can upload an image under their own product path'
+  'Server-side service role can write validated product image objects'
 );
 
 select lives_ok(
@@ -299,21 +322,10 @@ select lives_ok(
      ''Test product image'',
      0
    )',
-  'Vendor A can attach an image record to their own product'
+  'Server-side service role can attach validated product image metadata'
 );
 
-select throws_ok(
-  'insert into storage.objects (bucket_id, name, owner, owner_id)
-   values (
-     ''product-images'',
-     ''10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000002/forged.jpg'',
-     ''10000000-0000-0000-0000-000000000003'',
-     ''10000000-0000-0000-0000-000000000003''
-   )',
-  '42501',
-  'new row violates row-level security policy for table "objects"',
-  'Vendor A cannot upload into Vendor B product path'
-);
+reset role;
 
 select is(
   (select count(*)::bigint from public.vendor_verifications
