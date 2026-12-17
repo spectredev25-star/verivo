@@ -39,11 +39,7 @@ export default async function VendorDashboardPage() {
 
   if (roleRecord?.role !== "vendor") redirect("/");
 
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, name, status, slug")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError) throw new Error("Unable to load your store.");
 
