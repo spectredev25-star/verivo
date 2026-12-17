@@ -99,9 +99,10 @@ export function parseCustomerAddressPayload(value: unknown): AddressPayloadResul
   };
 }
 
-export function getAddressMutationStatus(message: string): number {
-  if (message.includes("Customer address access required")) return 403;
+export function getAddressMutationStatus(message: string, code?: string): number {
+  if (code === "42501" || message.includes("Customer address access required")) return 403;
   if (message.includes("Address not found")) return 404;
-  if (message.includes("Invalid address") || message.includes("A valid address")) return 400;
+  if (code === "23505") return 409;
+  if (code === "23514" || code === "22P02" || message.includes("Invalid address") || message.includes("A valid address")) return 400;
   return 500;
 }
