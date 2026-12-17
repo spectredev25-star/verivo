@@ -4,6 +4,30 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select plan(41);
 
+create function pg_temp.inventory_counters(p_product_id uuid)
+returns table(available_quantity integer, reserved_quantity integer, sold_quantity integer, product_stock integer)
+language sql
+security definer
+set search_path = ''
+as $function$
+  select i.available_quantity, i.reserved_quantity, i.sold_quantity, p.stock_quantity
+  from public.inventory i
+  join public.products p on p.id = i.product_id
+  where i.product_id = p_product_id;
+$function$;
+
+create function pg_temp.inventory_event_count(p_order_id uuid, p_event_type text)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $function$
+  select count(*)::integer
+  from public.inventory_reservation_events
+  where order_id = p_order_id and event_type = p_event_type;
+$function$;
+
+
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at
@@ -50,8 +74,8 @@ select ok(has_table_privilege('authenticated','public.inventory_reservations','S
 select ok(has_function_privilege('authenticated','public.reserve_order_inventory(uuid)','EXECUTE') and not has_function_privilege('anon','public.reserve_order_inventory(uuid)','EXECUTE'),'Only authenticated customers can invoke reservation creation');
 select ok(not has_function_privilege('authenticated','public.convert_order_inventory_reservations(uuid)','EXECUTE') and not has_function_privilege('authenticated','public.release_order_inventory_reservations(uuid,text)','EXECUTE') and not has_function_privilege('authenticated','public.expire_inventory_reservations(integer)','EXECUTE'),'Payment conversion and release are restricted to trusted workers');
 
-select is((select available_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000001'),1,'Inventory is initialized from existing product stock');
-select is((select stock_quantity from public.products where id='85000000-0000-4000-8000-000000000002'),5,'Product stock mirror is retained for catalogue/cart compatibility');
+select is((select available_quantity from pg_temp.inventory_counters('85000000-0000-4000-8000-000000000001'),1,'Inventory is initialized from existing product stock');
+select is((select product_stock from pg_temp.inventory_counters('85000000-0000-4000-8000-000000000002'),5,'Product stock mirror is retained for catalogue/cart compatibility');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000001',true);
@@ -60,10 +84,10 @@ select set_config('request.jwt.claims','{"sub":"83000000-0000-4000-8000-00000000
 select lives_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000001')$$,'Customer A atomically reserves multiple products for one order');
 select is((select count(*)::integer from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000001' and status='ACTIVE'),2,'One active reservation is created per order product');
 select is((select available_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000001'),0,'Reserving the final unit makes available inventory zero');
-select is((select reserved_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000001'),1,'Reserved counter increases for the final unit');
+select is((select reserved_quantity from pg_temp.inventory_counters('85000000-0000-4000-8000-000000000001'),1,'Reserved counter increases for the final unit');
 select is((select stock_quantity from public.products where id='85000000-0000-4000-8000-000000000001'),0,'Legacy product stock mirrors authoritative available inventory');
 select ok((select expires_at > created_at and expires_at <= created_at + interval '15 minutes 1 second' from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000001' limit 1),'Reservation expiry is set to the PRD 15-minute window');
-select is((select count(*)::integer from public.inventory_reservation_events where order_id='86000000-0000-4000-8000-000000000001' and event_type='RESERVED'),2,'Each reservation has a reconciliation event');
+select is((select pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000001','RESERVED')),2,'Each reservation has a reconciliation event');
 
 select lives_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000001')$$,'Retrying an active reservation is idempotent');
 select is((select count(*)::integer from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000001'),2,'Idempotent retry does not create duplicate reservations');
@@ -81,7 +105,7 @@ update public.orders set status='PAID',payment_status='SUCCESS' where id='860000
 set local role service_role;
 select lives_ok($$select public.convert_order_inventory_reservations('86000000-0000-4000-8000-000000000001')$$,'Trusted verified-payment operation converts all reservations to sold');
 select lives_ok($$select public.convert_order_inventory_reservations('86000000-0000-4000-8000-000000000001')$$,'Duplicate conversion is idempotent');
-select is((select sold_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000001'),1,'Successful purchase increments sold quantity exactly once');
+select is((select sold_quantity from pg_temp.inventory_counters('85000000-0000-4000-8000-000000000001'),1,'Successful purchase increments sold quantity exactly once');
 select is((select reserved_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000001'),0,'Conversion releases reserved counter');
 select is((select count(*)::integer from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000001' and status='CONVERTED'),2,'Every reservation reaches CONVERTED state');
 
@@ -99,7 +123,7 @@ set local role service_role;
 select is(public.expire_inventory_reservations(100),1,'Expiry worker releases an expired reservation');
 select is((select status from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000004' limit 1),'EXPIRED','Expiry worker records EXPIRED state');
 select is((select available_quantity from public.inventory where product_id='85000000-0000-4000-8000-000000000002'),3,'Expiry restores available stock');
-select ok((select count(*)::integer from public.inventory_reservation_events where order_id in ('86000000-0000-4000-8000-000000000001','86000000-0000-4000-8000-000000000003','86000000-0000-4000-8000-000000000004')) >= 8,'Reservation lifecycle events support reconciliation');
+select ok((select (pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000001','RESERVED') + pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000001','CONVERTED') + pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000003','RESERVED') + pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000003','RELEASED') + pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000004','RESERVED') + pg_temp.inventory_event_count('86000000-0000-4000-8000-000000000004','EXPIRED'))) = 8,'Reservation lifecycle events support reconciliation');
 
 reset role;
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000002',true);
