@@ -197,3 +197,240 @@ revoke all on function public.get_my_store_summary()
 from public, anon, authenticated;
 grant execute on function public.get_my_store_summary()
 to authenticated;
+
+
+-- RLS policies in other tables must not need direct SELECT access to the
+-- private stores.owner_id column. This guarded helper answers only whether
+-- the authenticated customer/vendor owns the supplied store ID.
+create or replace function public.is_my_store(p_store_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select
+    (select auth.uid()) is not null
+    and exists (
+      select 1
+      from public.stores s
+      join public.user_roles ur on ur.user_id = (select auth.uid())
+      where s.id = p_store_id
+        and s.owner_id = (select auth.uid())
+        and ur.role = any(array[
+          'customer'::public.app_role,
+          'vendor'::public.app_role
+        ])
+    );
+$function$;
+
+revoke all on function public.is_my_store(uuid)
+from public, anon, authenticated;
+grant execute on function public.is_my_store(uuid)
+to authenticated;
+
+-- Replace cross-table owner_id policy lookups with the guarded helper.
+drop policy if exists "Approved vendors can view their own products" on public.products;
+create policy "Approved vendors can view their own products"
+on public.products for select to authenticated
+using (
+  exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = products.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors can update their own products" on public.products;
+create policy "Approved vendors can update their own products"
+on public.products for update to authenticated
+using (
+  exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = products.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+)
+with check (
+  exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = products.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors can delete their own products" on public.products;
+create policy "Approved vendors can delete their own products"
+on public.products for delete to authenticated
+using (
+  exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = products.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Vendors can create products for their own store" on public.products;
+create policy "Vendors can create products for their own store"
+on public.products for insert to authenticated
+with check (
+  status = any(array['draft'::text, 'active'::text])
+  and exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = products.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors can view their product images" on public.product_images;
+create policy "Approved vendors can view their product images"
+on public.product_images for select to authenticated
+using (
+  exists (
+    select 1 from public.products p
+    join public.stores s on s.id = p.store_id
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where p.id = product_images.product_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors can add images to their products" on public.product_images;
+create policy "Approved vendors can add images to their products"
+on public.product_images for insert to authenticated
+with check (
+  exists (
+    select 1 from public.products p
+    join public.stores s on s.id = p.store_id
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where p.id = product_images.product_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors can remove their product images" on public.product_images;
+create policy "Approved vendors can remove their product images"
+on public.product_images for delete to authenticated
+using (
+  exists (
+    select 1 from public.products p
+    join public.stores s on s.id = p.store_id
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where p.id = product_images.product_id
+      and public.is_my_store(s.id)
+      and s.status = 'active'
+      and ur.role = 'vendor'::public.app_role
+  )
+);
+
+drop policy if exists "Customers can submit their own vendor applications" on public.vendor_verifications;
+create policy "Customers can submit their own vendor applications"
+on public.vendor_verifications for insert to authenticated
+with check (
+  submitted_by = (select auth.uid())
+  and status = 'pending'
+  and reviewed_by is null
+  and reviewed_at is null
+  and exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = vendor_verifications.store_id
+      and public.is_my_store(s.id)
+      and s.status = 'pending'
+      and ur.role = 'customer'::public.app_role
+  )
+);
+
+-- Preserve verification-document access without granting SELECT on owner_id.
+drop policy if exists "Applicants upload own pending store documents" on storage.objects;
+create policy "Applicants upload own pending store documents"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'vendor-documents'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+  and exists (
+    select 1 from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id::text = (storage.foldername(objects.name))[2]
+      and public.is_my_store(s.id)
+      and s.status = 'pending'
+      and ur.role = 'customer'::public.app_role
+  )
+);
+
+drop policy if exists "Approved vendors and admins view verification documents" on storage.objects;
+create policy "Approved vendors and admins view verification documents"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'vendor-documents'
+  and (
+    exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = (select auth.uid())
+        and ur.role = 'admin'::public.app_role
+    )
+    or (
+      (storage.foldername(name))[1] = (select auth.uid())::text
+      and exists (
+        select 1 from public.stores s
+        join public.user_roles ur on ur.user_id = (select auth.uid())
+        where s.id::text = (storage.foldername(objects.name))[2]
+          and public.is_my_store(s.id)
+          and s.status = 'active'
+          and ur.role = 'vendor'::public.app_role
+      )
+    )
+  )
+);
+
+-- Recreate the product-image owner read branch without selecting owner_id.
+drop policy if exists "Users read eligible product images" on storage.objects;
+create policy "Users read eligible product images"
+on storage.objects for select to anon, authenticated
+using (
+  bucket_id = 'product-images'
+  and (
+    exists (
+      select 1 from public.product_images pi
+      join public.products p on p.id = pi.product_id
+      join public.stores s on s.id = p.store_id
+      where pi.image_url = objects.name
+        and p.status = 'active'
+        and p.stock_quantity > 0
+        and s.status = 'active'
+    )
+    or (
+      (storage.foldername(objects.name))[1] = (select auth.uid())::text
+      and exists (
+        select 1 from public.product_images pi
+        join public.products p on p.id = pi.product_id
+        join public.stores s on s.id = p.store_id
+        join public.user_roles ur on ur.user_id = (select auth.uid())
+        where pi.image_url = objects.name
+          and p.id::text = (storage.foldername(objects.name))[2]
+          and public.is_my_store(s.id)
+          and s.status = 'active'
+          and ur.role = 'vendor'::public.app_role
+      )
+    )
+  )
+);
