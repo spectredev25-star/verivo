@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(41);
+select plan(44);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -172,6 +172,19 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
 
+select is(
+  public.get_my_store_summary()->>'id',
+  '20000000-0000-0000-0000-000000000003',
+  'Customer can retrieve only their own pending store summary'
+);
+
+select ok(
+  not (public.get_my_store_summary() ? 'owner_id')
+  and not (public.get_my_store_summary() ? 'phone')
+  and not (public.get_my_store_summary() ? 'address'),
+  'Own-store summary omits private ownership and contact columns'
+);
+
 select throws_ok(
   'select public.consume_product_image_upload_rate_limit()',
   'P0001',
@@ -241,6 +254,18 @@ select throws_ok(
 -- Vendor A: own verification records and own documents only.
 select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
 select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+
+select is(
+  public.get_my_store_summary()->>'id',
+  '20000000-0000-0000-0000-000000000001',
+  'Vendor retrieves their own store summary through the owner-scoped RPC'
+);
+
+select ok(
+  not has_function_privilege('anon', 'public.get_my_store_summary()', 'EXECUTE')
+  and has_function_privilege('authenticated', 'public.get_my_store_summary()', 'EXECUTE'),
+  'Only authenticated API users can execute the owner-scoped store summary RPC'
+);
 
 select is(
   (select bool_and(public.consume_product_image_upload_rate_limit())
