@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(46);
+select plan(48);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -323,6 +323,26 @@ select lives_ok(
      0
    )',
   'Server-side service role can attach validated product image metadata'
+);
+
+reset role;
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000003', true);
+select set_config('request.jwt.claims', '{"sub":"10000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+
+select is(
+  (select count(p.id)::bigint from public.products p
+   where p.store_id = '20000000-0000-0000-0000-000000000001'),
+  1::bigint,
+  'Vendor can still read their own products after store column restrictions'
+);
+
+select is(
+  (select count(pi.id)::bigint from public.product_images pi
+   where pi.product_id = '50000000-0000-0000-0000-000000000001'),
+  1::bigint,
+  'Vendor can still read their own product image metadata'
 );
 
 reset role;
