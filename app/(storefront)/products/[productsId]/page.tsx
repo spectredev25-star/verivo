@@ -44,6 +44,7 @@ export default async function ProductDetailPage({
     .eq("slug", productsId)
     .eq("status", "active")
     .eq("stores.status", "active")
+    .gt("stock_quantity", 0)
     .maybeSingle();
 
   if (error) {
