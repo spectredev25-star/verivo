@@ -536,6 +536,8 @@ begin
     order by product_id
     for update
   loop
+    perform 1 from public.products where id = v_res.product_id for update;
+
     update public.inventory
     set available_quantity = available_quantity + v_res.quantity,
         reserved_quantity = reserved_quantity - v_res.quantity,
