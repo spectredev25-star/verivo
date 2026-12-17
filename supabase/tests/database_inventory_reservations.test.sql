@@ -2,7 +2,7 @@ begin;
 create schema if not exists extensions;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(41);
+select plan(43);
 
 create function public.test_inventory_counters(p_product_id uuid)
 returns table(available_quantity integer, reserved_quantity integer, sold_quantity integer, product_stock integer)
@@ -130,6 +130,8 @@ select is(public.expire_inventory_reservations(100),1,'Expiry worker releases an
 select is((select status from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000004' limit 1),'EXPIRED','Expiry worker records EXPIRED state');
 select is((select available_quantity from public.test_inventory_counters('85000000-0000-4000-8000-000000000002')),3,'Expiry restores available stock');
 select ok((select (public.test_inventory_event_count('86000000-0000-4000-8000-000000000001','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000001','CONVERTED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000003','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000003','RELEASED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000004','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000004','EXPIRED'))) = 8,'Reservation lifecycle events support reconciliation');
+select throws_ok($update public.inventory_reservation_events set reason='tampered' where order_id='86000000-0000-4000-8000-000000000001'$,'P0001','Inventory reservation events are append-only','Trusted service role cannot rewrite reservation event history');
+select throws_ok($delete from public.inventory_reservation_events where order_id='86000000-0000-4000-8000-000000000001'$,'P0001','Inventory reservation events are append-only','Trusted service role cannot delete reservation event history');
 
 reset role;
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000002',true);
