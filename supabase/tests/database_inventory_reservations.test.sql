@@ -146,7 +146,8 @@ select lives_ok($$select public.release_order_inventory_reservations('86000000-0
 
 select lives_ok($$select public.reserve_order_inventory('86000000-0000-4000-8000-000000000004')$$,'Another order can reserve inventory after release');
 reset role;
-update public.inventory_reservations set expires_at=now()-interval '1 second' where order_id='86000000-0000-4000-8000-000000000004';
+update public.inventory_reservations set expires_at=created_at+interval '1 millisecond' where order_id='86000000-0000-4000-8000-000000000004';
+select pg_sleep(0.01);
 set local role service_role;
 select is(public.expire_inventory_reservations(100),1,'Expiry worker releases an expired reservation');
 select is((select status from public.inventory_reservations where order_id='86000000-0000-4000-8000-000000000004' limit 1),'EXPIRED','Expiry worker records EXPIRED state');
