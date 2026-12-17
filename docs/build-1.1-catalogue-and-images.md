@@ -32,3 +32,8 @@ The Storage migration is version-controlled in `supabase/migrations`. Apply it t
 ## Vendor contact data boundary
 
 The live `stores` table previously granted `anon` and `authenticated` broad SELECT privileges, including `owner_id`, `phone`, and `address`. Build 1.1 removes broad SELECT grants and grants only the store fields needed for catalogue discovery. The admin vendor-review page retrieves private store contact details through `get_admin_vendor_store_details(uuid[])`, a SECURITY DEFINER RPC that independently verifies the caller's admin role. Non-admin callers are rejected. The RPC does not grant access to the underlying private columns.
+
+
+## Upload throttling
+
+Uploads are limited to 20 attempts per authenticated vendor in a rolling ten-minute window. The counter is stored in a private PostgreSQL schema and updated atomically by a SECURITY DEFINER function, so limits are shared across serverless instances rather than held in process memory. The function independently checks the authoritative vendor role. The API returns HTTP 429 when the limit is reached.
