@@ -76,11 +76,11 @@ select set_config('request.jwt.claim.sub', '71000000-0000-4000-8000-000000000001
 select set_config('request.jwt.claims', '{"sub":"71000000-0000-4000-8000-000000000001","role":"authenticated"}', true);
 
 select lives_ok(
-  $select set_config(
+  $$select set_config(
     'test.cart_item_id',
     public.add_customer_cart_item('73000000-0000-4000-8000-000000000001', 2)::text,
     true
-  )$,
+  )$$,
   'Customer A can add an eligible product and retain its item ID for ownership tests'
 );
 
@@ -199,16 +199,16 @@ select is(
 );
 
 select throws_ok(
-  $insert into public.customer_carts (customer_id)
+  $$insert into public.customer_carts (customer_id)
     values ('71000000-0000-4000-8000-000000000003')$,
   '42501', 'permission denied for table customer_carts',
   'Authenticated users cannot bypass cart creation RPC'
 );
 
 select throws_ok(
-  $update public.customer_cart_items
+  $$update public.customer_cart_items
     set quantity = 1
-    where id = current_setting('test.cart_item_id')::uuid$,
+    where id = current_setting('test.cart_item_id')::uuid$$,
   '42501', 'permission denied for table customer_cart_items',
   'Authenticated users cannot bypass quantity validation with direct table updates'
 );
