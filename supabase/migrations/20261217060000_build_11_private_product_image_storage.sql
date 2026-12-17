@@ -42,10 +42,12 @@ using (
     )
     or exists (
       select 1
-      from public.products p
+      from public.product_images pi
+      join public.products p on p.id = pi.product_id
       join public.stores s on s.id = p.store_id
       join public.user_roles ur on ur.user_id = s.owner_id
-      where p.id::text = (storage.foldername(objects.name))[2]
+      where pi.image_url = objects.name
+        and p.id::text = (storage.foldername(objects.name))[2]
         and (storage.foldername(objects.name))[1] = (select auth.uid())::text
         and s.owner_id = (select auth.uid())
         and s.status = 'active'
