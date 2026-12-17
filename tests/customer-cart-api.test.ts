@@ -4,6 +4,10 @@ import { POST } from "../app/api/cart/route";
 import { DELETE, PATCH } from "../app/api/cart/items/[itemId]/route";
 import { getCustomerCartContext } from "../libs/api/customer-cart";
 
+vi.mock("@/libs/api/public-products", () => ({
+  resolveProductImageUrl: vi.fn(),
+}));
+
 vi.mock("@/libs/api/customer-cart", () => ({
   getCustomerCartContext: vi.fn(),
   isSameOriginMutation: vi.fn(() => true),
