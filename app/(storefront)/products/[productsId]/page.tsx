@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import { resolveProductImageUrl } from "@/libs/api/public-products";
+import AddToCartButton from "@/components/cart/add-to-cart-button";
 
 export default async function ProductDetailPage({
   params,
@@ -202,14 +203,7 @@ export default async function ProductDetailPage({
             </div>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                disabled
-                title="Cart functionality has not been implemented yet"
-                className="cursor-not-allowed rounded-full bg-[#D4AF37]/50 px-5 py-3 text-sm font-semibold text-[#0b1120]/70"
-              >
-                Add to cart — coming soon
-              </button>
+              <AddToCartButton productId={product.id} stockQuantity={product.stock_quantity} />
 
               <Link
                 href="/products"
