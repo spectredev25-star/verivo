@@ -341,7 +341,7 @@ select is(
 );
 
 select is(
-  (select count(*)::bigint from public.stores
+  (select count(id)::bigint from public.stores
    where id = '20000000-0000-0000-0000-000000000003'),
   0::bigint,
   'Non-admin cannot read another applicant store'
@@ -376,7 +376,7 @@ select is(
 );
 
 select is(
-  (select count(*)::bigint from public.stores
+  (select count(id)::bigint from public.stores
    where id = '20000000-0000-0000-0000-000000000003'),
   1::bigint,
   'Admin can read pending store details'
@@ -481,13 +481,13 @@ select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{}', true);
 
 select is(
-  (select count(*)::bigint from public.stores where status = 'active'),
+  (select count(id)::bigint from public.stores where status = 'active'),
   2::bigint,
   'Anonymous users can still read active stores through safe columns'
 );
 
 select is(
-  (select count(*)::bigint
+  (select count(p.id)::bigint
    from public.products p
    join public.stores s on s.id = p.store_id
    where p.status = 'active' and s.status = 'active'),
