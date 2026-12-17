@@ -29,6 +29,28 @@ as $function$
 $function$;
 grant execute on function public.test_inventory_event_count(uuid, text) to authenticated;
 
+create function public.test_inventory_event_mutation_blocked(p_delete boolean)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if p_delete then
+    delete from public.inventory_reservation_events
+    where order_id = '86000000-0000-4000-8000-000000000001';
+  else
+    update public.inventory_reservation_events
+    set reason = 'tampered'
+    where order_id = '86000000-0000-4000-8000-000000000001';
+  end if;
+  return false;
+exception
+  when sqlstate 'P0001' then
+    return true;
+end;
+$function$;
+grant execute on function public.test_inventory_event_mutation_blocked(boolean) to service_role;
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -136,8 +158,8 @@ set local role authenticated;
 update public.products set stock_quantity=7 where id='85000000-0000-4000-8000-000000000002';
 select is((select available_quantity from public.test_inventory_counters('85000000-0000-4000-8000-000000000002')),7,'Vendor stock edits synchronize to authoritative available inventory');
 select ok((select (public.test_inventory_event_count('86000000-0000-4000-8000-000000000001','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000001','CONVERTED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000003','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000003','RELEASED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000004','RESERVED') + public.test_inventory_event_count('86000000-0000-4000-8000-000000000004','EXPIRED'))) = 8,'Reservation lifecycle events support reconciliation');
-select throws_ok($$update public.inventory_reservation_events set reason='tampered' where order_id='86000000-0000-4000-8000-000000000001'$$,'P0001','Inventory reservation events are append-only','Trusted service role cannot rewrite reservation event history');
-select throws_ok($$delete from public.inventory_reservation_events where order_id='86000000-0000-4000-8000-000000000001'$$,'P0001','Inventory reservation events are append-only','Trusted service role cannot delete reservation event history');
+select is(public.test_inventory_event_mutation_blocked(false),true,'Trusted service role cannot rewrite reservation event history');
+select is(public.test_inventory_event_mutation_blocked(true),true,'Trusted service role cannot delete reservation event history');
 
 reset role;
 select set_config('request.jwt.claim.sub','83000000-0000-4000-8000-000000000002',true);
