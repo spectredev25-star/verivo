@@ -2,6 +2,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -27,6 +28,7 @@ type EditProductFormProps = {
   product: Product;
   categories: Category[];
   storeIsActive: boolean;
+  imageUploader: ReactNode;
 };
 
 const inputClassName =
@@ -38,6 +40,7 @@ export default function EditProductForm({
   product,
   categories,
   storeIsActive,
+  imageUploader,
 }: EditProductFormProps) {
   const router = useRouter();
 
@@ -290,6 +293,8 @@ export default function EditProductForm({
           Archived products are removed from active listings.
         </p>
       </div>
+
+      {imageUploader}
 
       <div className="flex flex-col-reverse gap-3 border-t border-white/10 pt-6 sm:flex-row sm:justify-end">
         <Link

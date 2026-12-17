@@ -38,6 +38,13 @@ export default async function StorefrontPage() {
             <Link href="/register" className="rounded-full bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]">Create account</Link>
           </div>
         </div>
+        <nav aria-label="Mobile primary navigation" className="border-t border-[#292621] px-4 py-3 md:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-around gap-4 text-sm font-medium text-[#A8A29A]">
+            <Link href="/" aria-current="page" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Home</Link>
+            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Shop</Link>
+            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Discover</Link>
+          </div>
+        </nav>
       </header>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -145,7 +152,7 @@ export default async function StorefrontPage() {
               <article key={product.id} className="overflow-hidden rounded-3xl border border-[#292621] bg-[#111827]">
                 <Link href={`/products/${product.slug}`} className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-[#D4AF37]/15 via-[#111827] to-[#0b1120]">
                   {product.image_url ? (
-                    <Image src={product.image_url} alt={product.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" unoptimized className="object-contain p-4" />
+                    <Image src={product.image_url} alt={product.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" unoptimized className="object-cover" />
                   ) : (
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E5C76B]/20 bg-[#D4AF37]/10 text-2xl font-bold text-[#E5C76B]">V</div>
                   )}

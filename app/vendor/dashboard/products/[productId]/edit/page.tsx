@@ -150,8 +150,8 @@ export default async function EditProductPage({
             }}
             categories={categories ?? []}
             storeIsActive={storeIsActive}
+            imageUploader={<ProductImageUploader productId={product.id} />}
           />
-          <ProductImageUploader productId={product.id} />
         </section>
       </div>
     </main>

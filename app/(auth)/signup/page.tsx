@@ -4,7 +4,7 @@ import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
-import { User, ShoppingCart } from "lucide-react";
+import { User, ShoppingCart, Eye, EyeOff } from "lucide-react";
 
 type RegistrationIntent = "customer" | "vendor";
 
@@ -21,6 +21,7 @@ function SignupForm() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -158,17 +159,28 @@ function SignupForm() {
               Password
             </label>
 
-            <input
-              id="password"
-              type="password"
-              placeholder="Create a password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              className="w-full rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#0F172A] outline-none transition placeholder:text-[#A8A29A] focus:border-[#B8962E] focus:ring-2 focus:ring-[#B8962E]/15"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Create a password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                className="w-full rounded-lg border border-[#E2E8F0] bg-white px-4 py-3 pr-12 text-sm text-[#0F172A] outline-none transition placeholder:text-[#A8A29A] focus:border-[#B8962E] focus:ring-2 focus:ring-[#B8962E]/15"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[#64748B] transition hover:text-[#B8962E] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B8962E]"
+              >
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
 
             <p className="mt-2 text-xs text-[#64748B]">
               Password must be at least 8 characters.
