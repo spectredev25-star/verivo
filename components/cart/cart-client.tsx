@@ -70,7 +70,11 @@ export default function CartClient() {
   }, []);
 
   useEffect(() => {
-    void loadCart();
+    const timer = window.setTimeout(() => {
+      void loadCart();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loadCart]);
 
   async function updateItem(item: CartItem, quantity: number) {
