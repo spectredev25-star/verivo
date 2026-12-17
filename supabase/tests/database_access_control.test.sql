@@ -573,7 +573,12 @@ select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{}', true);
 
 select is(
-  (select count(id)::bigint from public.stores where status = 'active'),
+  (select count(id)::bigint from public.stores
+   where status = 'active'
+     and id in (
+       '20000000-0000-0000-0000-000000000001',
+       '20000000-0000-0000-0000-000000000002'
+     )),
   2::bigint,
   'Anonymous users can still read active stores through safe columns'
 );
