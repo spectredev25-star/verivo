@@ -276,7 +276,7 @@ function Field({
   onChange: (value: string) => void;
   required?: boolean;
   placeholder?: string;
-  type?: string;
+  type?: "text" | "tel";
 }) {
   return (
     <label className="block text-sm text-gray-300">
