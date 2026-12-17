@@ -9,6 +9,7 @@ type PublicProductOptions = Partial<ProductDiscoveryParams> & {
   page?: number;
   query?: string;
   category?: string;
+  storeId?: string;
 };
 
 export async function resolveProductImageUrl(
@@ -29,7 +30,6 @@ export async function resolveProductImageUrl(
     }
   }
 
-  // New product images are stored as object paths in a private bucket.
   const { data, error } = await supabase.storage
     .from("product-images")
     .createSignedUrl(storedValue, 60 * 60);
@@ -46,7 +46,6 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  // The route validates these values; these bounds also protect direct server callers.
   const limit = Math.min(24, Math.max(1, Math.trunc(options.limit ?? 8)));
   const page = Math.min(1_000, Math.max(1, Math.trunc(options.page ?? 1)));
   const sort: ProductSort = options.sort ?? "newest";
@@ -64,7 +63,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
         currency,
         stock_quantity,
         created_at,
-        stores!inner ( id, name, status ),
+        stores!inner ( id, name, slug, status ),
         product_images ( image_url, alt_text, display_order ),
         categories${options.category ? "!inner" : ""} ( id, name, slug, is_active )
       `,
@@ -74,9 +73,12 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     .eq("stores.status", "active")
     .gt("stock_quantity", 0);
 
+  if (options.storeId) {
+    query = query.eq("store_id", options.storeId);
+  }
+
   const search = options.query?.trim().slice(0, 100);
   if (search) {
-    // Escape LIKE wildcards so user input is treated as literal text.
     const escaped = search.replace(/[\\%_]/g, "\\$&");
     query = query.ilike("name", `%${escaped}%`);
   }
@@ -85,7 +87,6 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     query = query.eq("categories.slug", options.category.slice(0, 80)).eq("categories.is_active", true);
   }
 
-  // Every ordering includes a unique tie-breaker so adjacent pages don't drift.
   switch (sort) {
     case "price_asc":
       query = query.order("price", { ascending: true }).order("id", { ascending: true });
@@ -120,6 +121,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
       const store = product.stores as unknown as {
         id: string;
         name: string;
+        slug: string;
         status: string;
       };
       const category = product.categories as unknown as {
@@ -148,7 +150,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
         vendor: {
           id: store.id,
           name: store.name,
-          // Active stores are activated only through the admin verification flow.
+          slug: store.slug,
           verified: store.status === "active",
         },
         created_at: product.created_at,
