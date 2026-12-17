@@ -6,6 +6,10 @@ revoke select on table public.stores from public, anon, authenticated;
 grant select (id, name, slug, description, logo_url, status)
 on table public.stores to anon, authenticated;
 
+-- Product image metadata is written only after the backend validates the
+-- uploaded bytes and verifies ownership. Direct Data API inserts are denied.
+revoke insert on table public.product_images from public, anon, authenticated;
+
 create or replace function public.get_admin_vendor_store_details(
   p_store_ids uuid[]
 )
