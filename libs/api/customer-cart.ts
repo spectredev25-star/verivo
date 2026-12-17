@@ -29,7 +29,7 @@ export function isSameOriginMutation(request: Request): boolean {
   const origin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
 
-  if (origin && origin !== new URL(request.url).origin) return false;
+  if (!origin || origin !== new URL(request.url).origin) return false;
   if (fetchSite === "cross-site") return false;
   return true;
 }
