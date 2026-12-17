@@ -11,4 +11,4 @@ The expanded pgTAP suite now verifies:
 - The vendor upload allowance accepts 20 attempts and rejects the 21st in the same ten-minute window.
 - Public image reads require an active product in an active store, and the bucket remains private.
 
-The suite contains 48 assertions. It must be run with `supabase test db` against a disposable or approved development database after applying both Build 1.1 migrations. It is not executed by the repository's current GitHub Actions workflow.
+The suite contains 50 assertions, including explicit checks that out-of-stock products and their image metadata are hidden from anonymous visitors. It must be run with `supabase test db` against a disposable or approved development database after applying both Build 1.1 migrations. It is not executed by the repository's current GitHub Actions workflow.
