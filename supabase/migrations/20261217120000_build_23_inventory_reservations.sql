@@ -136,6 +136,8 @@ alter table public.inventory_reservation_events enable row level security;
 revoke all privileges on table public.orders, public.order_items, public.inventory,
   public.inventory_reservations, public.inventory_reservation_events
   from public, anon, authenticated;
+grant all privileges on table public.orders, public.order_items, public.inventory,
+  public.inventory_reservations, public.inventory_reservation_events to service_role;
 grant select on public.orders, public.order_items, public.inventory_reservations
   to authenticated;
 
@@ -263,6 +265,7 @@ declare
   v_expires_at timestamptz := pg_catalog.clock_timestamp() + interval '15 minutes';
   v_existing_count integer;
   v_item_count integer;
+  v_existing_expiry timestamptz;
   v_reservation_id uuid;
   v_reservations jsonb := '[]'::jsonb;
 begin
@@ -303,22 +306,29 @@ begin
     if v_existing_count <> v_item_count
        or exists (
          select 1 from public.inventory_reservations ir
-         join public.order_items oi
+         left join public.order_items oi
            on oi.order_id = ir.order_id and oi.product_id = ir.product_id
          where ir.order_id = p_order_id
-           and (ir.status <> 'ACTIVE' or ir.expires_at <= pg_catalog.clock_timestamp()
+           and (oi.product_id is null or ir.status <> 'ACTIVE'
+                or ir.expires_at <= pg_catalog.clock_timestamp()
                 or ir.quantity <> oi.quantity)
+       )
+       or exists (
+         select 1 from public.order_items oi
+         left join public.inventory_reservations ir
+           on ir.order_id = oi.order_id and ir.product_id = oi.product_id
+         where oi.order_id = p_order_id and ir.id is null
        ) then
       raise exception 'Order already has a non-reusable reservation state' using errcode = '23505';
     end if;
-    select coalesce(jsonb_agg(jsonb_build_object(
+    select min(ir.expires_at), coalesce(jsonb_agg(jsonb_build_object(
       'reservationId', ir.id, 'productId', ir.product_id,
       'quantity', ir.quantity, 'expiresAt', ir.expires_at
     ) order by ir.product_id), '[]'::jsonb)
-    into v_reservations
+    into v_existing_expiry, v_reservations
     from public.inventory_reservations ir
     where ir.order_id = p_order_id;
-    return jsonb_build_object('orderId', p_order_id, 'expiresAt', min_expiry(v_reservations), 'reservations', v_reservations, 'reused', true);
+    return jsonb_build_object('orderId', p_order_id, 'expiresAt', v_existing_expiry, 'reservations', v_reservations, 'reused', true);
   end if;
 
   for v_item in
@@ -397,20 +407,6 @@ begin
 end;
 $function$;
 
--- Return the common expiry from an existing idempotent reservation response.
-create or replace function public.min_expiry(p_reservations jsonb)
-returns timestamptz
-language sql
-immutable
-set search_path = ''
-as $function$
-  select min((item ->> 'expiresAt')::timestamptz)
-  from pg_catalog.jsonb_array_elements(p_reservations) as item;
-$function$;
-
-revoke all on function public.reserve_order_inventory(uuid) from public, anon, authenticated;
-grant execute on function public.reserve_order_inventory(uuid) to authenticated;
-
 -- These state transitions are restricted to trusted backend/database workers.
 create or replace function public.convert_order_inventory_reservations(p_order_id uuid)
 returns jsonb
@@ -461,6 +457,8 @@ begin
     if v_res.expires_at <= pg_catalog.clock_timestamp() then
       raise exception 'Inventory reservation has expired; payment requires reconciliation' using errcode = '23514';
     end if;
+
+    perform 1 from public.products where id = v_res.product_id for update;
 
     update public.inventory
     set reserved_quantity = reserved_quantity - v_res.quantity,
@@ -522,6 +520,13 @@ begin
   where order_id = p_order_id and status = 'CONVERTED';
   if v_terminal_count > 0 then
     raise exception 'Converted inventory cannot be released' using errcode = '23514';
+  end if;
+  if p_reason = 'EXPIRED' and exists (
+    select 1 from public.inventory_reservations
+    where order_id = p_order_id and status = 'ACTIVE'
+      and expires_at > pg_catalog.clock_timestamp()
+  ) then
+    raise exception 'Reservation has not expired' using errcode = '23514';
   end if;
 
   for v_res in
