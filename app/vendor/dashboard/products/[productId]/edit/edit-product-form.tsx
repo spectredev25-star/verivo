@@ -102,6 +102,20 @@ export default function EditProductForm({
     setIsSaving(true);
 
     try {
+      const updatePayload: Record<string, unknown> = {
+        name: trimmedName,
+        description: trimmedDescription || null,
+        price: parsedPrice,
+        category_id: categoryId || null,
+        status,
+      };
+
+      // Reservations update the available-stock mirror while this form may be open.
+      // Do not write the stale initial value when the vendor did not edit stock.
+      if (parsedStock !== product.stock_quantity) {
+        updatePayload.stock_quantity = parsedStock;
+      }
+
       const response = await fetch(
         `/api/vendor/products/${product.id}`,
         {
@@ -109,14 +123,7 @@ export default function EditProductForm({
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            name: trimmedName,
-            description: trimmedDescription || null,
-            price: parsedPrice,
-            stock_quantity: parsedStock,
-            category_id: categoryId || null,
-            status,
-          }),
+          body: JSON.stringify(updatePayload),
         }
       );
 
