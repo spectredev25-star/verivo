@@ -2,8 +2,9 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
+import type { ProductDiscoveryParams, ProductSort } from "@/libs/api/product-discovery";
 
-type PublicProductOptions = {
+type PublicProductOptions = Partial<ProductDiscoveryParams> & {
   limit?: number;
   page?: number;
   query?: string;
@@ -45,8 +46,10 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
 
-  const limit = Math.min(50, Math.max(1, Math.trunc(options.limit ?? 8)));
-  const page = Math.max(1, Math.trunc(options.page ?? 1));
+  // The route validates these values; these bounds also protect direct server callers.
+  const limit = Math.min(24, Math.max(1, Math.trunc(options.limit ?? 8)));
+  const page = Math.min(1_000, Math.max(1, Math.trunc(options.page ?? 1)));
+  const sort: ProductSort = options.sort ?? "newest";
   const from = (page - 1) * limit;
 
   let query = supabase
@@ -69,13 +72,12 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     )
     .eq("status", "active")
     .eq("stores.status", "active")
-    .gt("stock_quantity", 0)
-    .order("created_at", { ascending: false })
-    .range(from, from + limit - 1);
+    .gt("stock_quantity", 0);
 
   const search = options.query?.trim().slice(0, 100);
   if (search) {
-    const escaped = search.replace(/[\\%_]/g, "\\$&");
+    // Escape LIKE wildcards so user input is treated as literal text.
+    const escaped = search.replace(/[\\\\%_]/g, "\\\\$&");
     query = query.ilike("name", `%${escaped}%`);
   }
 
@@ -83,11 +85,34 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     query = query.eq("categories.slug", options.category.slice(0, 80));
   }
 
-  const { data, error, count } = await query;
+  // Every ordering includes a unique tie-breaker so adjacent pages don't drift.
+  switch (sort) {
+    case "price_asc":
+      query = query.order("price", { ascending: true }).order("id", { ascending: true });
+      break;
+    case "price_desc":
+      query = query.order("price", { ascending: false }).order("id", { ascending: true });
+      break;
+    case "name_asc":
+      query = query.order("name", { ascending: true }).order("id", { ascending: true });
+      break;
+    case "newest":
+    default:
+      query = query.order("created_at", { ascending: false }).order("id", { ascending: false });
+      break;
+  }
+
+  const { data, error, count } = await query.range(from, from + limit - 1);
 
   if (error) {
     console.error("Public catalogue query failed:", error.message);
-    return { products: [], count: 0, error: true };
+    return { products: [], count: 0, page, error: true };
+  }
+
+  const total = count ?? 0;
+  const totalPages = Math.ceil(total / limit);
+  if (totalPages > 0 && page > totalPages) {
+    return getPublicProducts({ ...options, page: totalPages, limit, sort });
   }
 
   const products = await Promise.all(
@@ -131,5 +156,5 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     }),
   );
 
-  return { products, count: count ?? 0, error: false };
+  return { products, count: total, page, error: false };
 }
