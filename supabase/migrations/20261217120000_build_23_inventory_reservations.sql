@@ -145,6 +145,28 @@ before update or delete on public.inventory_reservation_events
 for each row
 execute function public.reject_inventory_reservation_event_mutation();
 
+-- Vendor order history remains readable by the owning vendor even if the
+-- store is later suspended; public storefront eligibility is a separate concern.
+create or replace function public.is_my_vendor_store_owner(p_store_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select (select auth.uid()) is not null and exists (
+    select 1
+    from public.stores s
+    join public.user_roles ur on ur.user_id = (select auth.uid())
+    where s.id = p_store_id
+      and s.owner_id = (select auth.uid())
+      and ur.role = 'vendor'::public.app_role
+  );
+$function$;
+
+revoke all on function public.is_my_vendor_store_owner(uuid) from public, anon;
+grant execute on function public.is_my_vendor_store_owner(uuid) to authenticated;
+
 -- All inventory and reservation state is server-controlled. Authenticated users
 -- may read only their own order/reservation summaries; they cannot write these tables.
 alter table public.orders enable row level security;
@@ -166,7 +188,7 @@ create policy "Customers and vendors read permitted orders"
 on public.orders for select to authenticated
 using (
   customer_id = (select auth.uid())
-  or (select public.is_my_vendor_store(orders.vendor_id))
+  or (select public.is_my_vendor_store_owner(orders.vendor_id))
   or (select public.has_app_role('admin'::public.app_role))
 );
 
