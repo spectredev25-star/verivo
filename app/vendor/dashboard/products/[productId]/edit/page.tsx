@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { createClient } from "@/libs/supabase/server";
 import EditProductForm from "./edit-product-form";
+import ProductImageUploader from "@/components/vendor/product-image-uploader";
 
 export const dynamic = "force-dynamic";
 
@@ -154,6 +155,7 @@ export default async function EditProductPage({
             categories={categories ?? []}
             storeIsActive={storeIsActive}
           />
+          <ProductImageUploader productId={product.id} />
         </section>
       </div>
     </main>

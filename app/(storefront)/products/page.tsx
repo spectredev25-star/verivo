@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
+import { resolveProductImageUrl } from "@/libs/api/public-products";
 
 export default async function ProductsPage() {
   const cookieStore = await cookies();
@@ -44,6 +45,12 @@ export default async function ProductsPage() {
     console.error("Unable to load products:", error);
     throw new Error("Unable to load products. Please try again later.");
   }
+
+  const visibleProducts = await Promise.all((products ?? []).map(async (product) => {
+    const orderedImages = [...(product.product_images ?? [])].sort((a, b) => a.display_order - b.display_order);
+    const primary = orderedImages[0];
+    return { ...product, resolvedImageUrl: primary ? await resolveProductImageUrl(supabase, primary.image_url) : null };
+  }));
 
   const formatPrice = (price: number, currency: string) =>
     new Intl.NumberFormat("en-NG", {
@@ -102,12 +109,12 @@ export default async function ProductsPage() {
           </div>
 
           <div className="w-fit rounded-full border border-[#292621] bg-[#111827] px-4 py-2 text-sm text-[#A8A29A]">
-            {products.length} {products.length === 1 ? "product" : "products"}{" "}
+            {visibleProducts.length} {visibleProducts.length === 1 ? "product" : "products"}{" "}
             loaded
           </div>
         </div>
 
-        {products.length === 0 ? (
+        {visibleProducts.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-[#292621] bg-[#111827] px-6 py-16 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#D4AF37]/10 text-2xl text-[#E5C76B]">
               V
@@ -131,7 +138,7 @@ export default async function ProductsPage() {
           </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {products.map((product) => {
+            {visibleProducts.map((product) => {
               const store = product.stores as unknown as {
                 id: string;
                 name: string;
@@ -161,9 +168,9 @@ export default async function ProductsPage() {
                     aria-label={`View ${product.name}`}
                     className="relative flex h-56 items-center justify-center overflow-hidden bg-gradient-to-br from-[#D4AF37]/15 via-[#111827] to-[#0b1120]"
                   >
-                    {image ? (
+                    {product.resolvedImageUrl ? (
                       <Image
-                        src={image.image_url}
+                        src={product.resolvedImageUrl}
                         alt={image.alt_text || product.name}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -227,7 +234,7 @@ export default async function ProductsPage() {
           </div>
         )}
 
-        {products.length === 24 && (
+        {visibleProducts.length === 24 && (
           <p className="mt-8 text-center text-sm text-[#A8A29A]">
             Showing the latest 24 products.
           </p>
