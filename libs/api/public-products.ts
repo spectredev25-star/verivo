@@ -77,7 +77,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   const search = options.query?.trim().slice(0, 100);
   if (search) {
     // Escape LIKE wildcards so user input is treated as literal text.
-    const escaped = search.replace(/[\\\\%_]/g, "\\\\$&");
+    const escaped = search.replace(/[\\%_]/g, "\\const escaped = search.replace(/[\\\\%_]/g, "\\\\$&");");
     query = query.ilike("name", `%${escaped}%`);
   }
 
