@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
+import { createAdminClient } from "@/libs/supabase/admin";
 import {
   detectProductImageType,
   MAX_PRODUCT_IMAGE_BYTES,
@@ -137,7 +138,15 @@ export async function POST(request: NextRequest, context: RouteContext) {
     typeof altInput === "string" ? altInput.trim().slice(0, 200) : "";
   const objectPath = `${user.id}/${product.id}/${crypto.randomUUID()}.${detected.extension}`;
 
-  const { error: uploadError } = await supabase.storage
+  let adminClient;
+  try {
+    adminClient = createAdminClient();
+  } catch {
+    console.error("Product image upload service is missing server-side configuration.");
+    return jsonError("Product image uploads are not configured yet.", 503);
+  }
+
+  const { error: uploadError } = await adminClient.storage
     .from("product-images")
     .upload(objectPath, bytes, {
       contentType: detected.mime,
@@ -150,7 +159,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Unable to upload this image. Please try again.", 500);
   }
 
-  const { data: image, error: imageError } = await supabase
+  const { data: image, error: imageError } = await adminClient
     .from("product_images")
     .insert({
       product_id: product.id,
@@ -163,7 +172,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   if (imageError) {
     console.error("Product image record creation failed:", imageError.message);
-    const { error: cleanupError } = await supabase.storage
+    const { error: cleanupError } = await adminClient.storage
       .from("product-images")
       .remove([objectPath]);
     if (cleanupError) {
