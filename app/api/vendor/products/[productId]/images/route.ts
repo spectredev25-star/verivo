@@ -21,14 +21,15 @@ const UUID_PATTERN =
 
 export async function POST(request: NextRequest, context: RouteContext) {
   const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== request.nextUrl.origin) {
-        return jsonError("Cross-origin upload requests are not allowed.", 403);
-      }
-    } catch {
-      return jsonError("Invalid request origin.", 403);
+  if (!origin) {
+    return jsonError("A same-origin request is required.", 403);
+  }
+  try {
+    if (new URL(origin).origin !== request.nextUrl.origin) {
+      return jsonError("Cross-origin upload requests are not allowed.", 403);
     }
+  } catch {
+    return jsonError("Invalid request origin.", 403);
   }
 
   const { productId } = await context.params;
