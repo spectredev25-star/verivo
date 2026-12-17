@@ -96,6 +96,8 @@ create table if not exists public.inventory_reservations (
     or (status = 'CONVERTED' and converted_at is not null and released_at is null and release_reason is null)
     or (status in ('EXPIRED','RELEASED') and converted_at is null and released_at is not null and release_reason is not null)
   ),
+  constraint inventory_reservations_expiry_after_creation_check
+    check (expires_at > created_at),
   constraint inventory_reservations_order_product_key unique (order_id, product_id)
 );
 
