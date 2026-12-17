@@ -63,6 +63,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
         price,
         currency,
         stock_quantity,
+        status,
         created_at,
         stores!inner ( id, name, slug, status ),
         product_images ( image_url, alt_text, display_order ),
