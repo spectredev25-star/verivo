@@ -50,7 +50,7 @@ exception
     return true;
 end;
 $function$;
-grant execute on function public.test_inventory_event_mutation_blocked(boolean) to service_role;
+grant execute on function public.test_inventory_event_mutation_blocked(boolean) to public;
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
