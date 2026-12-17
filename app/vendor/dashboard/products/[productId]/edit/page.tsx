@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { createClient } from "@/libs/supabase/server";
 import EditProductForm from "./edit-product-form";
+import ProductImageUploader from "@/components/vendor/product-image-uploader";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +43,7 @@ export default async function EditProductPage({
   }
 
   // 3. Find the store owned by this vendor.
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, name, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError || !store) {
     redirect("/vendor/onboarding");
@@ -154,6 +151,7 @@ export default async function EditProductPage({
             categories={categories ?? []}
             storeIsActive={storeIsActive}
           />
+          <ProductImageUploader productId={product.id} />
         </section>
       </div>
     </main>

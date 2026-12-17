@@ -25,11 +25,7 @@ export default async function VendorOnboardingPage() {
     redirect("/unauthorized");
   }
 
-  const { data: store } = await supabase
-    .from("stores")
-    .select("id")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store } = await supabase.rpc("get_my_store_summary");
 
   if (store) {
     redirect("/vendor/verification");

@@ -68,11 +68,7 @@ export async function createVendorStore(
     redirect("/unauthorized");
   }
 
-  const { data: existingStore, error: existingError } = await supabase
-    .from("stores")
-    .select("id")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: existingStore, error: existingError } = await supabase.rpc("get_my_store_summary");
 
   if (existingError) {
     return { error: "We couldn't check your store. Please try again." };

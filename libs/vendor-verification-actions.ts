@@ -61,11 +61,7 @@ export async function submitVendorVerification(
     return { error: "Only customer accounts awaiting vendor approval can submit verification." };
   }
 
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError || !store) {
     return { error: "Complete your store onboarding first." };

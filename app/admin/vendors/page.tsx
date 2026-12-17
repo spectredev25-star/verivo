@@ -5,6 +5,14 @@ import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import VendorReviewForm from "@/components/admin/vendor-review-form";
 
+type AdminVendorStoreDetails = {
+  id: string;
+  name: string;
+  slug: string;
+  phone: string | null;
+  address: string | null;
+};
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminVendorsPage() {
@@ -71,10 +79,9 @@ export default async function AdminVendorsPage() {
 
   const [storesResult, profilesResult] = await Promise.all([
     storeIds.length
-      ? supabase
-          .from("stores")
-          .select("id, name, slug, phone, address")
-          .in("id", storeIds)
+      ? supabase.rpc("get_admin_vendor_store_details", {
+          p_store_ids: storeIds,
+        })
       : Promise.resolve({ data: [], error: null }),
 
     applicantIds.length
@@ -95,8 +102,11 @@ export default async function AdminVendorsPage() {
     throw new Error("Unable to load vendor details.");
   }
 
-  const storesById = new Map(
-    (storesResult.data ?? []).map((store) => [store.id, store])
+  const storesById = new Map<string, AdminVendorStoreDetails>(
+    ((storesResult.data ?? []) as AdminVendorStoreDetails[]).map((store) => [
+      store.id,
+      store,
+    ])
   );
 
   const profilesById = new Map(

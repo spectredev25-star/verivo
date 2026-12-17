@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
+import { resolveProductImageUrl } from "@/libs/api/public-products";
 
 export default async function ProductDetailPage({
   params,
@@ -43,6 +44,7 @@ export default async function ProductDetailPage({
     .eq("slug", productsId)
     .eq("status", "active")
     .eq("stores.status", "active")
+    .gt("stock_quantity", 0)
     .maybeSingle();
 
   if (error) {
@@ -59,6 +61,9 @@ export default async function ProductDetailPage({
   );
 
   const primaryImage = images[0];
+  const primaryImageUrl = primaryImage
+    ? await resolveProductImageUrl(supabase, primaryImage.image_url)
+    : null;
   const store = product.stores as unknown as {
     id: string;
     name: string;
@@ -118,14 +123,15 @@ export default async function ProductDetailPage({
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="overflow-hidden rounded-[28px] border border-[#292621] bg-[#111827] p-4">
             <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-[22px] bg-gradient-to-br from-[#D4AF37]/15 via-[#111827] to-[#0b1120] sm:min-h-[420px]">
-              {primaryImage ? (
+              {primaryImageUrl ? (
                 <Image
-                  src={primaryImage.image_url}
+                  src={primaryImageUrl}
                   alt={primaryImage.alt_text || product.name}
                   fill
                   sizes="(max-width: 1024px) 100vw, 55vw"
                   className="object-contain p-4"
                   priority
+                  unoptimized
                 />
               ) : (
                 <div className="px-6 text-center">

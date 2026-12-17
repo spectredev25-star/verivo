@@ -25,6 +25,7 @@ export default function CreateProductForm({ categories }: Props) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState("");
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -78,6 +79,24 @@ export default function CreateProductForm({ categories }: Props) {
       if (!response.ok) {
         setError(result.error ?? "Unable to create your product.");
         return;
+      }
+
+      const productId = result.product?.id as string | undefined;
+      if (productId && imageFiles.length > 0) {
+        for (const file of imageFiles) {
+          const formData = new FormData();
+          formData.append("file", file);
+          const imageResponse = await fetch(`/api/vendor/products/${productId}/images`, {
+            method: "POST",
+            body: formData,
+          });
+          const imageResult = await imageResponse.json();
+          if (!imageResponse.ok) {
+            setError(imageResult.error ?? "Product saved, but an image could not be uploaded. You can retry from the edit product page.");
+            router.push(`/vendor/dashboard/products/${productId}/edit`);
+            return;
+          }
+        }
       }
 
       setSuccess("Product created successfully as a draft.");
@@ -197,6 +216,20 @@ export default function CreateProductForm({ categories }: Props) {
             </option>
           ))}
         </select>
+      </div>
+
+      <div>
+        <label htmlFor="product-images" className={labelClass}>Product images (optional)</label>
+        <input
+          id="product-images"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          onChange={(event) => setImageFiles(Array.from(event.target.files ?? []).slice(0, 5))}
+          className={`${inputClass} file:mr-3 file:rounded-lg file:border-0 file:bg-[#D4AF37] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#080B12]`}
+        />
+        <p className="mt-2 text-xs text-[#626977]">Up to five JPEG, PNG, or WebP images. Maximum 4 MB each; the server validates every file.</p>
+        {imageFiles.length > 0 && <p className="mt-2 text-xs text-[#A8A29A]">{imageFiles.length} image(s) selected.</p>}
       </div>
 
       {error && (

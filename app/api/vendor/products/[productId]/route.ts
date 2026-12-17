@@ -78,11 +78,7 @@ async function getVendorContext() {
     };
   }
 
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError) {
     console.error("Store lookup failed:", storeError);
