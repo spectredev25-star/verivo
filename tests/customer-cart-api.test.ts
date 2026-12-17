@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NextRequest } from "next/server";
-import { POST } from "../app/api/cart/route";
+import { GET as GETCart, POST } from "../app/api/cart/route";
 import { DELETE, PATCH } from "../app/api/cart/items/[itemId]/route";
 import { getCustomerCartContext } from "../libs/api/customer-cart";
 
@@ -38,6 +38,32 @@ function mockCustomer(rpc: ReturnType<typeof vi.fn>) {
 afterEach(() => vi.clearAllMocks());
 
 describe("customer cart API", () => {
+  it("retrieves only the authenticated customer's cart", async () => {
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn().mockResolvedValue({
+        data: { id: "cart-id", customer_cart_items: [] },
+        error: null,
+      }),
+    };
+    const from = vi.fn().mockReturnValue(query);
+    vi.mocked(getCustomerCartContext).mockResolvedValue({
+      ok: true,
+      user: { id: "10000000-0000-4000-8000-000000000001" },
+      supabase: { from } as never,
+    } as never);
+
+    const response = await GETCart();
+    const result = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(from).toHaveBeenCalledWith("customer_carts");
+    expect(query.eq).toHaveBeenCalledWith("customer_id", "10000000-0000-4000-8000-000000000001");
+    expect(result.data.items).toEqual([]);
+    expect(result.data.groups).toEqual([]);
+  });
+
   it("rejects malformed add requests before database access", async () => {
     const response = await POST(request("https://verivo.test/api/cart", "POST", { productId: "bad" }),);
     expect(response.status).toBe(400);
