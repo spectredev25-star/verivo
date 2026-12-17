@@ -23,7 +23,7 @@ const CATEGORY_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function parseBoundedInteger(value: string | null, fallback: number, max: number) {
   if (value === null) return fallback;
-  if (!/^\\d+$/.test(value)) return null;
+  if (!/^\d+$/.test(value)) return null;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= max ? parsed : null;
 }
@@ -36,7 +36,7 @@ export function parseProductDiscoveryParams(params: URLSearchParams): ParseResul
 
   const rawQuery = params.get("q");
   const query = rawQuery?.trim();
-  if (query && (query.length > MAX_PRODUCT_SEARCH_LENGTH || /[\\u0000-\\u001f\\u007f]/.test(query))) {
+  if (query && (query.length > MAX_PRODUCT_SEARCH_LENGTH || /[\u0000-\u001f\u007f]/.test(query))) {
     return { valid: false, error: "Search must be 100 characters or fewer and contain no control characters." };
   }
 
