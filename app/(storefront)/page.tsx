@@ -84,7 +84,7 @@ export default async function StorefrontPage() {
                     <Link key={product.id} href={`/products/${product.slug}`} className="block rounded-2xl border border-[#292621] bg-[#111827] p-4 transition hover:border-[#E5C76B]/50">
                       <div className="flex items-center justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="truncate text-xs uppercase tracking-[0.14em] text-[#A8A29A]">{product.vendor.name}</p>
+                          <span className="block truncate text-xs uppercase tracking-[0.14em] text-[#A8A29A]">{product.vendor.name}</span>
                           <h3 className="mt-1 truncate text-base font-semibold text-[#F5F1E8]">{product.name}</h3>
                         </div>
                         <span className="shrink-0 text-sm font-bold text-[#E5C76B]">{formatPrice(product.price, product.currency)}</span>
@@ -153,7 +153,7 @@ export default async function StorefrontPage() {
                     <span className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${product.stock_quantity > 0 ? "bg-emerald-500/10 text-emerald-400" : "bg-red-500/10 text-red-300"}`}>
                       {product.stock_quantity > 0 ? "In stock" : "Out of stock"}
                     </span>
-                    <span className="truncate text-xs text-[#A8A29A]">{product.vendor.name}</span>
+                    <Link href={`/stores/${product.vendor.slug}`} className="truncate text-xs text-[#A8A29A] hover:text-[#E5C76B]">{product.vendor.name}</Link>
                   </div>
                   <h3 className="mt-4 line-clamp-2 text-lg font-semibold text-[#F5F1E8]">{product.name}</h3>
                   <div className="mt-4 text-xl font-bold text-[#E5C76B]">{formatPrice(product.price, product.currency)}</div>

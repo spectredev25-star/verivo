@@ -38,6 +38,7 @@ export default async function ProductDetailPage({
       stores!inner (
         id,
         name,
+        slug,
         status
       )
     `)
@@ -67,6 +68,7 @@ export default async function ProductDetailPage({
   const store = product.stores as unknown as {
     id: string;
     name: string;
+    slug: string;
     status: string;
   };
 
@@ -153,9 +155,9 @@ export default async function ProductDetailPage({
           </div>
 
           <div className="rounded-[28px] border border-[#292621] bg-[#111827] p-6 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E5C76B]">
-              {store.name}
-            </p>
+            <Link href={`/stores/${store.slug}`} className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E5C76B] hover:text-[#F5F1E8]">
+              {store.name} · View store
+            </Link>
 
             {category && (
               <p className="mt-3 text-sm text-[#A8A29A]">
@@ -222,9 +224,9 @@ export default async function ProductDetailPage({
                 Seller information
               </h2>
 
-              <p className="mt-3 font-semibold text-[#F5F1E8]">
+              <Link href={`/stores/${store.slug}`} className="mt-3 inline-flex font-semibold text-[#F5F1E8] hover:text-[#E5C76B]">
                 {store.name}
-              </p>
+              </Link>
 
               <p className="mt-2 text-sm leading-6 text-[#A8A29A]">
                 This product is listed by an active Verivo store.

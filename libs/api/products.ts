@@ -1,4 +1,3 @@
-
 export type ProductStatus = "draft" | "active" | "archived";
 
 export function parsePositivePrice(value: unknown): number | null {
@@ -58,6 +57,7 @@ export interface Product {
   vendor: {
     id: string;
     name: string;
+    slug: string;
     verified: boolean;
   };
   created_at: string;
@@ -80,50 +80,28 @@ export interface GetProductsOptions {
   limit?: number;
 }
 
-async function fetchProducts(
-  params: URLSearchParams,
-): Promise<ProductsResponse> {
+async function fetchProducts(params: URLSearchParams): Promise<ProductsResponse> {
   const response = await fetch(`/api/products?${params.toString()}`, {
     method: "GET",
-    headers: {
-      Accept: "application/json",
-    },
+    headers: { Accept: "application/json" },
     cache: "no-store",
   });
 
-  if (!response.ok) {
-    throw new Error("Unable to load products.");
-  }
-
+  if (!response.ok) throw new Error("Unable to load products.");
   return (await response.json()) as ProductsResponse;
 }
 
 export async function getFeaturedProducts(): Promise<Product[]> {
-  const params = new URLSearchParams({
-    featured: "true",
-    limit: "8",
-  });
-
-  const result = await fetchProducts(params);
-
+  const result = await fetchProducts(new URLSearchParams({ featured: "true", limit: "8" }));
   return result.data;
 }
 
-export async function getProducts(
-  options: GetProductsOptions = {},
-): Promise<ProductsResponse> {
+export async function getProducts(options: GetProductsOptions = {}): Promise<ProductsResponse> {
   const params = new URLSearchParams({
     page: String(options.page ?? 1),
     limit: String(options.limit ?? 12),
   });
-
-  if (options.q?.trim()) {
-    params.set("q", options.q.trim());
-  }
-
-  if (options.category?.trim()) {
-    params.set("category", options.category.trim());
-  }
-
+  if (options.q?.trim()) params.set("q", options.q.trim());
+  if (options.category?.trim()) params.set("category", options.category.trim());
   return fetchProducts(params);
 }
