@@ -60,11 +60,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return jsonError("Vendor access is required.", 403);
   }
 
-  const { data: store, error: storeError } = await supabase
-    .from("stores")
-    .select("id, status")
-    .eq("owner_id", user.id)
-    .maybeSingle();
+  const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
 
   if (storeError) {
     console.error("Product image store lookup failed:", storeError.message);
