@@ -13,7 +13,7 @@ import {
 const items = [
   { label: "Overview", href: "/vendor/dashboard", icon: LayoutDashboard, exact: true },
   { label: "Products", href: "/vendor/dashboard/products", icon: Package, exact: false },
-  { label: "Add product", href: "/vendor/dashboard/products/new", icon: PackagePlus, exact: false },
+  { label: "Add product", href: "/vendor/dashboard/products/new", icon: PackagePlus, exact: true },
   { label: "Verification", href: "/vendor/verification", icon: ShieldCheck, exact: false },
   { label: "Shop", href: "/", icon: Store, exact: false },
 ];
@@ -30,9 +30,13 @@ export default function VendorMobileNav() {
         {items.map(({ label, href, icon: Icon, exact }) => {
           const active = exact
             ? pathname === href
-            : href === "/"
-              ? pathname === "/"
-              : pathname === href || pathname.startsWith(`${href}/`);
+            : href === "/vendor/dashboard/products"
+              ? pathname === href ||
+                (pathname.startsWith(href + "/") &&
+                  pathname !== "/vendor/dashboard/products/new")
+              : href === "/"
+                ? pathname === "/"
+                : pathname === href || pathname.startsWith(href + "/");
 
           return (
             <Link
