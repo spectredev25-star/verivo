@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import { getPublicProducts } from "@/libs/api/public-products";
 import StorefrontHeader from "@/components/storefront/storefront-header";
+import { isPubliclyEligibleStore } from "@/libs/api/storefront-eligibility";
 
 export default async function PublicStorefrontPage({
   params,
@@ -28,7 +29,7 @@ export default async function PublicStorefrontPage({
     console.error("Unable to load public store:", storeError.message);
     throw new Error("Unable to load this store.");
   }
-  if (!store || store.status !== "active") notFound();
+  if (!store || !isPubliclyEligibleStore(store.status)) notFound();
 
   const catalogue = await getPublicProducts({ storeId: store.id, limit: 24 });
   const formatPrice = (price: number, currency: string) =>

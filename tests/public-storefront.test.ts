@@ -1,21 +1,23 @@
 import { describe, expect, it } from "vitest";
+import { isPubliclyEligibleListing, isPubliclyEligibleStore } from "../libs/api/storefront-eligibility";
 
-describe("public storefront eligibility contract", () => {
-  const isPubliclyVisible = (storeStatus: string, productStatus: string, stock: number) =>
-    storeStatus === "active" && productStatus === "active" && stock > 0;
-
-  it("only exposes products from active stores and active in-stock listings", () => {
-    expect(isPubliclyVisible("active", "active", 1)).toBe(true);
-    expect(isPubliclyVisible("pending", "active", 1)).toBe(false);
-    expect(isPubliclyVisible("suspended", "active", 1)).toBe(false);
-    expect(isPubliclyVisible("active", "draft", 1)).toBe(false);
-    expect(isPubliclyVisible("active", "archived", 1)).toBe(false);
-    expect(isPubliclyVisible("active", "active", 0)).toBe(false);
+describe("public storefront eligibility", () => {
+  it("allows public storefronts only for active stores", () => {
+    expect(isPubliclyEligibleStore("active")).toBe(true);
+    expect(isPubliclyEligibleStore("pending")).toBe(false);
+    expect(isPubliclyEligibleStore("suspended")).toBe(false);
+    expect(isPubliclyEligibleStore(null)).toBe(false);
   });
 
-  it("does not treat non-active store states as verified", () => {
-    for (const status of ["pending", "suspended", "unknown"]) {
-      expect(status === "active").toBe(false);
-    }
+  it("allows only active listings with positive integer stock from active stores", () => {
+    expect(isPubliclyEligibleListing("active", "active", 1)).toBe(true);
+    expect(isPubliclyEligibleListing("pending", "active", 1)).toBe(false);
+    expect(isPubliclyEligibleListing("suspended", "active", 1)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "draft", 1)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "archived", 1)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "active", 0)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "active", -1)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "active", 1.5)).toBe(false);
+    expect(isPubliclyEligibleListing("active", "active", "2")).toBe(false);
   });
 });

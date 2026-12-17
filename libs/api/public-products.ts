@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import type { ProductDiscoveryParams, ProductSort } from "@/libs/api/product-discovery";
+import { isPubliclyEligibleListing } from "@/libs/api/storefront-eligibility";
 
 type PublicProductOptions = Partial<ProductDiscoveryParams> & {
   limit?: number;
@@ -117,7 +118,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   }
 
   const products = await Promise.all(
-    (data ?? []).map(async (product) => {
+    (data ?? []).filter((product) => {\n      const store = product.stores as unknown as { status: string };\n      return isPubliclyEligibleListing(store.status, product.status, product.stock_quantity);\n    }).map(async (product) => {
       const store = product.stores as unknown as {
         id: string;
         name: string;
