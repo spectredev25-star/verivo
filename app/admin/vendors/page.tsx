@@ -71,10 +71,9 @@ export default async function AdminVendorsPage() {
 
   const [storesResult, profilesResult] = await Promise.all([
     storeIds.length
-      ? supabase
-          .from("stores")
-          .select("id, name, slug, phone, address")
-          .in("id", storeIds)
+      ? supabase.rpc("get_admin_vendor_store_details", {
+          p_store_ids: storeIds,
+        })
       : Promise.resolve({ data: [], error: null }),
 
     applicantIds.length
