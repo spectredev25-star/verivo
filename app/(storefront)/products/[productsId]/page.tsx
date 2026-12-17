@@ -130,6 +130,7 @@ export default async function ProductDetailPage({
                   sizes="(max-width: 1024px) 100vw, 55vw"
                   className="object-contain p-4"
                   priority
+                  unoptimized
                 />
               ) : (
                 <div className="px-6 text-center">

@@ -51,7 +51,7 @@ export default function ProductImageUploader({ productId }: Props) {
     <section className="mt-6 rounded-2xl border border-white/10 bg-[#0D121C] p-5 sm:p-6">
       <h2 className="text-lg font-semibold text-[#F5F1E8]">Product images</h2>
       <p className="mt-2 text-sm leading-6 text-[#A8A29A]">
-        Upload up to five JPEG, PNG, or WebP images per product. Each image
+        Upload JPEG, PNG, or WebP images in batches of up to five. Each image
         must be 5 MB or smaller. Files are validated again by the server.
       </p>
 

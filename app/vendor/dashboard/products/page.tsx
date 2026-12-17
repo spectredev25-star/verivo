@@ -13,6 +13,7 @@ import {
   Tag,
 } from "lucide-react";
 import { createClient } from "@/libs/supabase/server";
+import { resolveProductImageUrl } from "@/libs/api/public-products";
 
 export const dynamic = "force-dynamic";
 
@@ -119,11 +120,18 @@ export default async function VendorProductsPage() {
     (categories ?? []).map((category) => [category.id, category.name])
   );
 
-  const productList = (products ?? []).map((product) => ({
-    ...product,
-    product_images: [...(product.product_images ?? [])].sort(
+  const productList = await Promise.all((products ?? []).map(async (product) => {
+    const orderedImages = [...(product.product_images ?? [])].sort(
       (a, b) => a.display_order - b.display_order
-    ),
+    );
+    const firstImage = orderedImages[0];
+    return {
+      ...product,
+      product_images: orderedImages,
+      primaryImageUrl: firstImage
+        ? await resolveProductImageUrl(supabase, firstImage.image_url)
+        : null,
+    };
   }));
 
   const totalProducts = productList.length;
@@ -276,10 +284,10 @@ export default async function VendorProductsPage() {
                     className="flex flex-col gap-4 p-5 transition hover:bg-white/[0.015] sm:flex-row sm:items-center sm:px-6"
                   >
                     <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#080B12]">
-                      {firstImage?.image_url ? (
+                      {product.primaryImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={firstImage.image_url}
+                          src={product.primaryImageUrl ?? ""}
                           alt={firstImage.alt_text || product.name}
                           className="h-full w-full object-cover"
                         />

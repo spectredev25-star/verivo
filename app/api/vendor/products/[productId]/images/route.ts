@@ -98,10 +98,6 @@ export async function POST(request: NextRequest, context: RouteContext) {
     console.error("Product image count failed:", countError.message);
     return jsonError("Unable to validate image capacity.", 500);
   }
-  if ((count ?? 0) >= 5) {
-    return jsonError("A product can have up to five images.", 409);
-  }
-
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (declaredLength > MAX_PRODUCT_IMAGE_BYTES + 64 * 1024) {
     return jsonError("Image must be 5 MB or smaller.", 413);
