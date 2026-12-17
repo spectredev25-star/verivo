@@ -20,24 +20,8 @@ set
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Vendor uploads images for own products" on storage.objects;
-create policy "Vendor uploads images for own products"
-on storage.objects
-for insert
-to authenticated
-with check (
-  bucket_id = 'product-images'
-  and (storage.foldername(name))[1] = (select auth.uid())::text
-  and exists (
-    select 1
-    from public.products p
-    join public.stores s on s.id = p.store_id
-    join public.user_roles ur on ur.user_id = s.owner_id
-    where p.id::text = (storage.foldername(name))[2]
-      and s.owner_id = (select auth.uid())
-      and s.status = 'active'
-      and ur.role = 'vendor'::public.app_role
-  )
-);
+-- No client INSERT policy is created. Only the authenticated backend route
+-- writes validated image bytes using the server-only service-role client.
 
 drop policy if exists "Users read eligible product images" on storage.objects;
 create policy "Users read eligible product images"
