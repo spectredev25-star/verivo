@@ -66,7 +66,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
         created_at,
         stores!inner ( id, name, status ),
         product_images ( image_url, alt_text, display_order ),
-        categories ( id, name, slug )
+        categories${options.category ? "!inner" : ""} ( id, name, slug, is_active )
       `,
       { count: "exact" },
     )
@@ -82,7 +82,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   }
 
   if (options.category) {
-    query = query.eq("categories.slug", options.category.slice(0, 80));
+    query = query.eq("categories.slug", options.category.slice(0, 80)).eq("categories.is_active", true);
   }
 
   // Every ordering includes a unique tie-breaker so adjacent pages don't drift.
@@ -91,7 +91,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
       query = query.order("price", { ascending: true }).order("id", { ascending: true });
       break;
     case "price_desc":
-      query = query.order("price", { ascending: false }).order("id", { ascending: true });
+      query = query.order("price", { ascending: false }).order("id", { ascending: false });
       break;
     case "name_asc":
       query = query.order("name", { ascending: true }).order("id", { ascending: true });
