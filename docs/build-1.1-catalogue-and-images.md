@@ -27,3 +27,8 @@ The existing `vendor-documents` bucket remains private and its policies are not 
 - `supabase test db` — includes regression assertions for own-product upload, cross-vendor path denial, public access to eligible listing images, and private bucket configuration.
 
 The Storage migration is version-controlled in `supabase/migrations`. Apply it to the live Supabase project only after this pull request is reviewed and merged.
+
+
+## Vendor contact data boundary
+
+The live `stores` table previously granted `anon` and `authenticated` broad SELECT privileges, including `owner_id`, `phone`, and `address`. Build 1.1 removes broad SELECT grants and grants only the store fields needed for catalogue discovery. The admin vendor-review page retrieves private store contact details through `get_admin_vendor_store_details(uuid[])`, a SECURITY DEFINER RPC that independently verifies the caller's admin role. Non-admin callers are rejected. The RPC does not grant access to the underlying private columns.
