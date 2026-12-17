@@ -438,84 +438,39 @@ using (
   )
 );
 
--- Recreate the product-image owner read branch without selecting owner_id.
+-- Public visitors can read only images attached to active, in-stock listings.
 drop policy if exists "Users read eligible product images" on storage.objects;
-create policy "Users read eligible product images"
+drop policy if exists "Public read eligible product images" on storage.objects;
+create policy "Public read eligible product images"
 on storage.objects for select to anon, authenticated
 using (
   bucket_id = 'product-images'
-  and (
-    exists (
-      select 1 from public.product_images pi
-      join public.products p on p.id = pi.product_id
-      join public.stores s on s.id = p.store_id
-      where pi.image_url = objects.name
-        and p.status = 'active'
-        and p.stock_quantity > 0
-        and s.status = 'active'
-    )
-    or (
-      (storage.foldername(objects.name))[1] = (select auth.uid())::text
-      and exists (
-        select 1 from public.product_images pi
-        join public.products p on p.id = pi.product_id
-        join public.stores s on s.id = p.store_id
-            where pi.image_url = objects.name
-          and p.id::text = (storage.foldername(objects.name))[2]
-          and public.is_my_vendor_store(s.id)
-          and s.status = 'active'
-          
-      )
-    )
+  and exists (
+    select 1 from public.product_images pi
+    join public.products p on p.id = pi.product_id
+    join public.stores s on s.id = p.store_id
+    where pi.image_url = objects.name
+      and p.status = 'active'
+      and p.stock_quantity > 0
+      and s.status = 'active'
   )
 );
 
-
--- Admin and applicant/vendor RLS checks also use guarded role helpers so
--- API roles never need direct SELECT privileges on the internal user_roles table.
-drop policy if exists "Admins can view all stores" on public.stores;
-create policy "Admins can view all stores"
-on public.stores for select to authenticated
-using (public.has_app_role('admin'::public.app_role));
-
-drop policy if exists "Applicants and vendors can update their own store details" on public.stores;
-create policy "Applicants and vendors can update their own store details"
-on public.stores for update to authenticated
+-- The vendor-only branch is a separate authenticated policy. This keeps
+-- ownership helper execution unavailable to anonymous visitors.
+drop policy if exists "Vendors read own product images" on storage.objects;
+create policy "Vendors read own product images"
+on storage.objects for select to authenticated
 using (
-  owner_id = (select auth.uid())
-  and (
-    public.has_app_role('customer'::public.app_role)
-    or public.has_app_role('vendor'::public.app_role)
-  )
-)
-with check (
-  owner_id = (select auth.uid())
-  and (
-    public.has_app_role('customer'::public.app_role)
-    or public.has_app_role('vendor'::public.app_role)
+  bucket_id = 'product-images'
+  and (storage.foldername(objects.name))[1] = (select auth.uid())::text
+  and exists (
+    select 1 from public.product_images pi
+    join public.products p on p.id = pi.product_id
+    join public.stores s on s.id = p.store_id
+    where pi.image_url = objects.name
+      and p.id::text = (storage.foldername(objects.name))[2]
+      and public.is_my_vendor_store(s.id)
+      and s.status = 'active'
   )
 );
-
-drop policy if exists "Customers can create their own pending store" on public.stores;
-create policy "Customers can create their own pending store"
-on public.stores for insert to authenticated
-with check (
-  owner_id = (select auth.uid())
-  and status = 'pending'
-  and public.has_app_role('customer'::public.app_role)
-);
-
-drop policy if exists "Admins can view all applicant profiles" on public.profiles;
-create policy "Admins can view all applicant profiles"
-on public.profiles for select to authenticated
-using (public.has_app_role('admin'::public.app_role));
-
-drop policy if exists "Admins can view all vendor verifications" on public.vendor_verifications;
-create policy "Admins can view all vendor verifications"
-on public.vendor_verifications for select to authenticated
-using (public.has_app_role('admin'::public.app_role));
-
-drop policy if exists "Admins can view audit events" on public.audit_events;
-create policy "Admins can view audit events"
-on public.audit_events for select to authenticated
-using (public.has_app_role('admin'::public.app_role));
