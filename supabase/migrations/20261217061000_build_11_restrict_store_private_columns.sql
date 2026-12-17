@@ -108,3 +108,50 @@ revoke all on function public.consume_product_image_upload_rate_limit()
 from public, anon, authenticated;
 grant execute on function public.consume_product_image_upload_rate_limit()
 to authenticated;
+
+
+-- Vendor/customer pages obtain their own store identity without filtering on
+-- the private owner_id column through the public Data API.
+create or replace function public.get_my_store_summary()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid;
+  v_store jsonb;
+begin
+  v_user_id := (select auth.uid());
+
+  if v_user_id is null or not exists (
+    select 1
+    from public.user_roles ur
+    where ur.user_id = v_user_id
+      and ur.role = any(array[
+        'customer'::public.app_role,
+        'vendor'::public.app_role
+      ])
+  ) then
+    raise exception 'Not authorized to read own store summary';
+  end if;
+
+  select jsonb_build_object(
+    'id', s.id,
+    'name', s.name,
+    'slug', s.slug,
+    'status', s.status
+  )
+  into v_store
+  from public.stores s
+  where s.owner_id = v_user_id;
+
+  return v_store;
+end;
+$function$;
+
+revoke all on function public.get_my_store_summary()
+from public, anon, authenticated;
+grant execute on function public.get_my_store_summary()
+to authenticated;
