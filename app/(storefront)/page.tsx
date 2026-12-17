@@ -1,15 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
+import { cookies } from "next/headers";
+import { createClient } from "@/libs/supabase/server";
 import { getPublicProducts } from "@/libs/api/public-products";
+import StorefrontHeader from "@/components/storefront/storefront-header";
 
-const categories = [
-  { name: "Fresh groceries", icon: "🥬" },
-  { name: "Home essentials", icon: "🏠" },
-  { name: "Health & beauty", icon: "✨" },
-  { name: "Electronics", icon: "🔌" },
-  { name: "Fashion", icon: "👗" },
-  { name: "Wellness", icon: "🌿" },
-];
+const categoryIcons: Record<string, string> = {
+  accessories: "👜",
+  beauty: "✨",
+  electronics: "🔌",
+  fashion: "👗",
+  "home-living": "🏠",
+};
 
 function formatPrice(price: number, currency: string) {
   return new Intl.NumberFormat("en-NG", {
@@ -20,32 +22,21 @@ function formatPrice(price: number, currency: string) {
 }
 
 export default async function StorefrontPage() {
-  const catalogue = await getPublicProducts({ limit: 8 });
+  const cookieStore = await cookies();
+  const supabase = createClient(cookieStore);
+  const results = await Promise.all([
+    supabase.from("categories").select("id, name, slug").eq("is_active", true).order("name", { ascending: true }),
+    getPublicProducts({ limit: 8 }),
+  ]);
+  const categories = results[0].data;
+  const categoryError = results[0].error;
+  const catalogue = results[1];
+  if (categoryError) console.error("Unable to load storefront categories:", categoryError);
   const products = catalogue.products;
 
   return (
     <main className="min-h-screen bg-[#0b1120] text-[#F5F1E8]">
-      <header className="border-b border-[#292621] bg-[#0b1120]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" className="text-2xl font-bold tracking-tight text-[#E5C76B]">Verivo</Link>
-          <nav className="hidden items-center gap-8 text-sm text-[#A8A29A] md:flex">
-            <Link href="/" className="transition hover:text-[#F5F1E8]">Home</Link>
-            <Link href="/products" className="transition hover:text-[#F5F1E8]">Shop</Link>
-            <Link href="/products" className="transition hover:text-[#F5F1E8]">Discover</Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="rounded-full border border-[#292621] px-4 py-2 text-sm font-medium text-[#F5F1E8] transition hover:border-[#E5C76B]">Sign in</Link>
-            <Link href="/register" className="rounded-full bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]">Create account</Link>
-          </div>
-        </div>
-        <nav aria-label="Mobile primary navigation" className="border-t border-[#292621] px-4 py-3 md:hidden">
-          <div className="mx-auto flex max-w-7xl items-center justify-around gap-4 text-sm font-medium text-[#A8A29A]">
-            <Link href="/" aria-current="page" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Home</Link>
-            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Shop</Link>
-            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Discover</Link>
-          </div>
-        </nav>
-      </header>
+      <StorefrontHeader />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
@@ -117,9 +108,9 @@ export default async function StorefrontPage() {
             <Link href="/products" className="text-sm font-semibold text-[#E5C76B] hover:text-[#D4AF37]">View all →</Link>
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {categories.map((category) => (
-              <Link key={category.name} href="/products" className="rounded-2xl border border-[#292621] bg-[#0b1120] p-5 transition hover:-translate-y-1 hover:border-[#E5C76B]">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF37]/10 text-2xl">{category.icon}</div>
+            {(categories ?? []).map((category) => (
+              <Link key={category.id} href="/products" className="rounded-2xl border border-[#292621] bg-[#0b1120] p-5 transition hover:-translate-y-1 hover:border-[#E5C76B]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D4AF37]/10 text-2xl">{categoryIcons[category.slug] ?? "🛍️"}</div>
                 <p className="mt-4 text-sm font-semibold text-[#F5F1E8]">{category.name}</p>
               </Link>
             ))}
