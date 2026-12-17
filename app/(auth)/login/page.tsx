@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
+import { Eye, EyeOff } from "lucide-react";
 
 type AppRole = "customer" | "vendor" | "admin";
 
@@ -13,6 +14,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -143,16 +145,27 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            <input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              autoComplete="current-password"
-              className="w-full rounded-lg border border-white/10 bg-[#0B1120] px-4 py-3 text-sm text-[#F5F1E8] outline-none transition placeholder:text-[#777F8D] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
-            />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                autoComplete="current-password"
+                className="w-full rounded-lg border border-white/10 bg-[#0B1120] px-4 py-3 pr-12 text-sm text-[#F5F1E8] outline-none transition placeholder:text-[#777F8D] focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/15"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[#A8A29A] transition hover:text-[#E5C76B] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+              >
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
           </div>
 
           {/* Error */}
