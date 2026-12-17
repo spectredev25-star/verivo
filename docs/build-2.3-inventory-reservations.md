@@ -66,5 +66,9 @@ A late successful payment after reservation expiry must not convert expired stoc
 
 - Unit tests cover order UUID validation and safe HTTP error mapping.
 - Database pgTAP regression covers initial stock backfill, counter mirroring, multi-product reservation, 15-minute expiry metadata, idempotency, insufficient stock, cross-customer denial, all-or-nothing rollback, payment conversion, duplicate conversion, payment-failure release, expiry release and event reconciliation.
-- The migration is first tested inside a transaction and rolled back. Production application remains a separate release step.
-- A true two-session final-item race test is still a release gate; sequential oversell assertions alone are not a substitute for concurrent execution.
+- The migration was first tested inside a transaction and rolled back; after PR merge it was applied to the connected Supabase project and recorded in migration history.
+- 44/44 pgTAP assertions passed.
+- A live two-session race test used two authenticated customers, two different pending orders and one available product unit. Both reservation requests were submitted concurrently: exactly one succeeded, the other received `Insufficient available inventory`. Final counters were available=0, reserved=1, sold=0, with exactly one active reservation.
+- The concurrency fixture users, store, product, orders, reservation and event rows were released and cleaned up after verification.
+- Supabase Cron job `verivo-expire-inventory-reservations` is active on a one-minute schedule; its first recorded execution succeeded.
+- Supabase Security Advisor reports the expected no-policy RLS informational findings for `inventory` and `inventory_reservation_events`: authenticated/anon roles have no table privileges, while trusted service operations bypass RLS. The authenticated SECURITY DEFINER reservation RPC is intentional and explicitly checks customer role and order ownership.
