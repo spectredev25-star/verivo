@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(36);
+select plan(38);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -479,6 +479,21 @@ select ok(
 set local role anon;
 select set_config('request.jwt.claim.sub', '', true);
 select set_config('request.jwt.claims', '{}', true);
+
+select is(
+  (select count(*)::bigint from public.stores where status = 'active'),
+  2::bigint,
+  'Anonymous users can still read active stores through safe columns'
+);
+
+select is(
+  (select count(*)::bigint
+   from public.products p
+   join public.stores s on s.id = p.store_id
+   where p.status = 'active' and s.status = 'active'),
+  2::bigint,
+  'Anonymous catalogue queries still join active products to active stores'
+);
 
 select is(
   (select count(*)::bigint from storage.objects
