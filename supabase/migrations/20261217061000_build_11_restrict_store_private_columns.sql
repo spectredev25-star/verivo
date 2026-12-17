@@ -9,6 +9,8 @@ on table public.stores to anon, authenticated;
 -- Product image metadata is written only after the backend validates the
 -- uploaded bytes and verifies ownership. Direct Data API inserts are denied.
 revoke insert on table public.product_images from public, anon, authenticated;
+revoke insert (product_id, image_url, alt_text, display_order)
+on table public.product_images from public, anon, authenticated;
 
 create or replace function public.get_admin_vendor_store_details(
   p_store_ids uuid[]
