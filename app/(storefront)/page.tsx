@@ -38,6 +38,13 @@ export default async function StorefrontPage() {
             <Link href="/register" className="rounded-full bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]">Create account</Link>
           </div>
         </div>
+        <nav aria-label="Mobile primary navigation" className="border-t border-[#292621] px-4 py-3 md:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-around gap-4 text-sm font-medium text-[#A8A29A]">
+            <Link href="/" aria-current="page" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Home</Link>
+            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Shop</Link>
+            <Link href="/products" className="rounded-full px-3 py-2 transition hover:bg-[#D4AF37]/10 hover:text-[#E5C76B]">Discover</Link>
+          </div>
+        </nav>
       </header>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
