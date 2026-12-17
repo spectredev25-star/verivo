@@ -19,7 +19,7 @@ language sql
 immutable
 as $function$ select 1 $function$;
 
-select plan(48);
+select plan(50);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -114,6 +114,19 @@ insert into public.products (
   '50000000-0000-0000-0000-000000000002',
   '20000000-0000-0000-0000-000000000002',
   'Build 1.1 Vendor B Product', 'build-11-vendor-b-product', 3500, 'NGN', 5, 'active'
+),
+(
+  '50000000-0000-0000-0000-000000000003',
+  '20000000-0000-0000-0000-000000000001',
+  'Build 1.1 Out of Stock Product', 'build-11-out-of-stock-product', 4500, 'NGN', 0, 'active'
+);
+
+insert into public.product_images (product_id, image_url, alt_text, display_order)
+values (
+  '50000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000003/50000000-0000-0000-0000-000000000003/out-of-stock.jpg',
+  'Out of stock product image',
+  0
 );
 
 insert into public.vendor_verifications (
@@ -570,6 +583,20 @@ select is(
    where p.status = 'active' and s.status = 'active'),
   2::bigint,
   'Anonymous catalogue queries still join active products to active stores'
+);
+
+select is(
+  (select count(*)::bigint from public.products
+   where id = '50000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'Anonymous users cannot discover an active product with zero stock'
+);
+
+select is(
+  (select count(*)::bigint from public.product_images
+   where product_id = '50000000-0000-0000-0000-000000000003'),
+  0::bigint,
+  'Anonymous users cannot read images for an out-of-stock product'
 );
 
 select is(
