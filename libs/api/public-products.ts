@@ -118,7 +118,10 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
   }
 
   const products = await Promise.all(
-    (data ?? []).filter((product) => {\n      const store = product.stores as unknown as { status: string };\n      return isPubliclyEligibleListing(store.status, product.status, product.stock_quantity);\n    }).map(async (product) => {
+    (data ?? []).filter((product) => {
+      const store = product.stores as unknown as { status: string };
+      return isPubliclyEligibleListing(store.status, product.status, product.stock_quantity);
+    }).map(async (product) => {
       const store = product.stores as unknown as {
         id: string;
         name: string;
