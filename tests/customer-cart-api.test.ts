@@ -31,7 +31,7 @@ function mockCustomer(rpc: ReturnType<typeof vi.fn>) {
   } as never);
 }
 
-afterEach(() => vi.resetAllMocks());
+afterEach(() => vi.clearAllMocks());
 
 describe("customer cart API", () => {
   it("rejects malformed add requests before database access", async () => {
