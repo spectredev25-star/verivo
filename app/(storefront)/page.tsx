@@ -145,7 +145,7 @@ export default async function StorefrontPage() {
               <article key={product.id} className="overflow-hidden rounded-3xl border border-[#292621] bg-[#111827]">
                 <Link href={`/products/${product.slug}`} className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-[#D4AF37]/15 via-[#111827] to-[#0b1120]">
                   {product.image_url ? (
-                    <Image src={product.image_url} alt={product.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" unoptimized className="object-contain p-4" />
+                    <Image src={product.image_url} alt={product.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw" unoptimized className="object-cover" />
                   ) : (
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[#E5C76B]/20 bg-[#D4AF37]/10 text-2xl font-bold text-[#E5C76B]">V</div>
                   )}
