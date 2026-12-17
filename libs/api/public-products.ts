@@ -69,6 +69,7 @@ export async function getPublicProducts(options: PublicProductOptions = {}) {
     )
     .eq("status", "active")
     .eq("stores.status", "active")
+    .gt("stock_quantity", 0)
     .order("created_at", { ascending: false })
     .range(from, from + limit - 1);
 
