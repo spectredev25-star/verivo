@@ -6,10 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
-  Package,
-  Heart,
   MapPin,
-  Settings,
   Search,
   ShoppingCart,
   Bell,
@@ -35,7 +32,7 @@ const navigation = [
   {
     label: "Shop",
     description: "Explore products",
-    href: "/shop",
+    href: "/products",
     icon: ShoppingBag,
   },
   {
@@ -47,13 +44,13 @@ const navigation = [
   {
     label: "My Orders",
     description: "Track your purchases",
-    href: "/orders",
+    href: "/products",
     icon: Package,
   },
   {
     label: "Wishlist",
     description: "Your saved products",
-    href: "/wishlist",
+    href: "/addresses",
     icon: Heart,
   },
   {
@@ -65,7 +62,7 @@ const navigation = [
   {
     label: "Settings",
     description: "Manage your account",
-    href: "/customer/settings",
+    href: "/addresses",
     icon: Settings,
   },
 ];
@@ -109,7 +106,7 @@ export default function CustomerShell({
 
     if (!query) return;
 
-    router.push(`/shop?search=${encodeURIComponent(query)}`);
+    router.push(`/products?q=${encodeURIComponent(query)}`);
     setMobileMenuOpen(false);
   }
 
@@ -346,11 +343,11 @@ export default function CustomerShell({
               </Link>
 
               <Link
-                href="/customer/notifications"
+                href="/cart"
                 aria-label="Notifications"
                 className="hidden h-10 w-10 items-center justify-center rounded-xl text-gray-400 transition hover:bg-white/5 hover:text-[#E5C76B] sm:flex"
               >
-                <Bell size={19} />
+                <ShoppingCart size={19} />
               </Link>
 
               {/* Profile menu */}
@@ -387,7 +384,7 @@ export default function CustomerShell({
                       </p>
 
                       <Link
-                        href="/customer/profile"
+                        href="/customer/dashboard"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
@@ -396,7 +393,7 @@ export default function CustomerShell({
                       </Link>
 
                       <Link
-                        href="/customer/settings"
+                        href="/addresses"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
