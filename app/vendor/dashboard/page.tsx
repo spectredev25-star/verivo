@@ -15,7 +15,6 @@ import {
   Wallet,
 } from "lucide-react";
 import { createClient } from "@/libs/supabase/server";
-import VendorDashboardSidebar from "@/components/vendor/vendor-dashboard-sidebar";
 
 export const dynamic = "force-dynamic";
 
@@ -93,10 +92,7 @@ export default async function VendorDashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#080B12] text-[#F5F1E8]">
-      <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <VendorDashboardSidebar totalProducts={totalProducts} />
-
-        <div className="min-w-0 flex-1 px-5 py-7 sm:px-8 xl:px-10">
+      <div className="mx-auto min-h-screen max-w-[1600px] px-5 py-7 sm:px-8 xl:px-10">
           <header className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-6">
             <div>
               <p className="text-xs text-[#858A95]">Vendor workspace</p>
@@ -283,7 +279,6 @@ export default async function VendorDashboardPage() {
           <footer className="mt-10 border-t border-white/[0.07] pt-5 text-xs text-[#626977]">
             © {new Date().getFullYear()} Verivo. Seller workspace.
           </footer>
-        </div>
       </div>
     </main>
   );
