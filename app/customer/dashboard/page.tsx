@@ -12,6 +12,7 @@ import {
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
+  Store,
   Sparkles,
   Truck,
   MapPin as MapPinIcon,
@@ -108,6 +109,37 @@ export default function CustomerDashboardPage() {
               <Package size={17} />
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Vendor application entry point */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-gradient-to-br from-[#17170F] via-[#0B0F18] to-[#0B0F18] p-5 sm:p-7">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#E5C76B]">
+              <Store size={23} />
+            </span>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C76B]">
+                Sell on Verivo
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-[#F5F1E8]">
+                Ready to bring your business online?
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-gray-400">
+                Apply to become a Verivo vendor. Set up your store and submit
+                your business details for review. You can start selling after
+                your application is approved.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/vendor/onboarding"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-3 text-sm font-semibold text-[#080B12] transition hover:bg-[#E5C76B]"
+          >
+            Become a vendor
+            <ArrowRight size={16} />
+          </Link>
         </div>
       </section>
 
