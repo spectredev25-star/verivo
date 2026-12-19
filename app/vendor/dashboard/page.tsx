@@ -7,7 +7,6 @@ import {
   Bell,
   Box,
   ClipboardList,
-  LayoutDashboard,
   Package,
   PackagePlus,
   Settings2,
@@ -17,6 +16,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { createClient } from "@/libs/supabase/server";
+import VendorDashboardSidebar from "@/components/vendor/vendor-dashboard-sidebar";
 
 export const dynamic = "force-dynamic";
 
@@ -68,38 +68,6 @@ export default async function VendorDashboardPage() {
 
   const storeIsActive = store.status === "active";
 
-  const navigation = [
-    {
-      label: "Overview",
-      href: "/vendor/dashboard",
-      icon: LayoutDashboard,
-      active: true,
-    },
-    {
-      label: "Products",
-      href: "/vendor/dashboard/products",
-      icon: Package,
-      active: false,
-    },
-    {
-      label: "Orders",
-      href: "/vendor/dashboard#orders",
-      icon: ClipboardList,
-      active: false,
-    },
-    {
-      label: "My store",
-      href: "/vendor/dashboard#store",
-      icon: Store,
-      active: false,
-    },
-    {
-      label: "Verification",
-      href: "/vendor/verification",
-      icon: ShieldCheck,
-      active: false,
-    },
-  ];
 
   const stats = [
     {
@@ -127,65 +95,7 @@ export default async function VendorDashboardPage() {
   return (
     <main className="min-h-screen bg-[#080B12] text-[#F5F1E8]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <aside className="hidden w-64 shrink-0 border-r border-white/[0.07] bg-[#0D121C] p-5 lg:flex lg:flex-col">
-          <Link
-            href="/vendor/dashboard"
-            className="flex items-center gap-3 px-2 py-3"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4AF37] text-[#080B12]">
-              <Store size={21} />
-            </span>
-            <span>
-              <span className="block text-lg font-bold">Verivo</span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-[#858A95]">
-                Seller workspace
-              </span>
-            </span>
-          </Link>
-
-          <p className="mb-3 mt-10 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#626977]">
-            Workspace
-          </p>
-
-          <nav className="space-y-1">
-            {navigation.map(({ label, href, icon: Icon, active }) => (
-              <Link
-                key={label}
-                href={href}
-                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
-                  active
-                    ? "border border-[#D4AF37]/20 bg-[#D4AF37]/10 text-[#E5C76B]"
-                    : "text-[#A8A29A] hover:bg-white/[0.04] hover:text-white"
-                }`}
-              >
-                <Icon size={17} />
-                {label}
-                {label === "Products" && (
-                  <span className="ml-auto rounded-md bg-white/[0.06] px-2 py-0.5 text-[10px]">
-                    {totalProducts}
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="mt-auto rounded-2xl border border-white/[0.07] bg-[#080B12] p-4">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Settings2 size={16} className="text-[#D4AF37]" />
-              Store settings
-            </div>
-            <p className="mt-2 text-xs leading-5 text-[#858A95]">
-              Manage your catalogue and keep your product information up to
-              date.
-            </p>
-            <Link
-              href="/vendor/dashboard/products"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#E5C76B]"
-            >
-              Manage products <ArrowUpRight size={13} />
-            </Link>
-          </div>
-        </aside>
+        <VendorDashboardSidebar totalProducts={totalProducts} />
 
         <div className="min-w-0 flex-1 px-5 py-7 sm:px-8 xl:px-10">
           <header className="flex items-center justify-between gap-4 border-b border-white/[0.07] pb-6">
