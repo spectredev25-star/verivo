@@ -10,16 +10,25 @@ const phrases = [
 
 export default function HeroHeadline() {
   const [activePhrase, setActivePhrase] = useState(0);
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) return;
 
+    let transitionTimeout: number | undefined;
     const interval = window.setInterval(() => {
-      setActivePhrase((current) => (current + 1) % phrases.length);
+      setIsVisible(false);
+      transitionTimeout = window.setTimeout(() => {
+        setActivePhrase((current) => (current + 1) % phrases.length);
+        setIsVisible(true);
+      }, 280);
     }, 3600);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearInterval(interval);
+      if (transitionTimeout !== undefined) window.clearTimeout(transitionTimeout);
+    };
   }, []);
 
   return (
@@ -27,7 +36,7 @@ export default function HeroHeadline() {
       <span className="block">Discover local.</span>
       <span
         aria-hidden="true"
-        className="mt-2 block min-h-[1.12em] text-[#E5C76B] transition-opacity duration-500"
+        className={`mt-2 block min-h-[1.12em] text-[#E5C76B] transition-opacity duration-300 ${isVisible ? "opacity-100" : "opacity-0"}`}
       >
         {phrases[activePhrase]}
       </span>
