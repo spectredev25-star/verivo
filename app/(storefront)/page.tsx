@@ -44,15 +44,15 @@ export default async function StorefrontPage() {
           <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37]/[0.07] blur-3xl" />
           <div className="absolute -bottom-48 left-[-8rem] h-[24rem] w-[24rem] rounded-full bg-[#E5C76B]/[0.04] blur-3xl" />
         </div>
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:px-8 lg:py-24">
-          <div className="relative z-10 max-w-2xl">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-8 lg:gap-14 lg:px-8 lg:py-20">
+          <div className="relative z-10 min-w-0 max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C76B]/30 bg-[#D4AF37]/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C76B]">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-[#E5C76B]" />
-              A marketplace built around local commerce
+              A marketplace built on trust
             </span>
             <HeroHeadline />
             <p className="mt-6 max-w-xl text-base leading-8 text-[#A8A29A] sm:text-lg">
-              Discover products from local sellers, explore clear listing details, and make more informed choices when you shop.
+              Verivo is a trust-focused marketplace connecting customers with identity-verified vendors. We promote clear product information, fair policies, and accountability throughout the buying experience.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link href="/products" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0b1120] shadow-lg shadow-[#D4AF37]/10 transition duration-200 hover:-translate-y-0.5 hover:bg-[#E5C76B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]">
@@ -64,33 +64,33 @@ export default async function StorefrontPage() {
               </Link>
             </div>
             <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#292621] pt-5 text-xs font-medium tracking-wide text-[#A8A29A]">
-              <span>Local discovery</span>
+              <span>Identity verification</span>
               <span className="text-[#D4AF37]">·</span>
-              <span>Vendor review</span>
+              <span>Clear product information</span>
               <span className="text-[#D4AF37]">·</span>
-              <span>Clear product details</span>
+              <span>Marketplace accountability</span>
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[34rem] lg:ml-auto">
+          <div className="relative mx-auto w-full min-w-0 max-w-none md:ml-auto">
             <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] border border-[#D4AF37]/15" />
-            <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.75rem] border border-[#E5C76B]/20 bg-[#111827] shadow-2xl shadow-black/30 sm:aspect-[5/4.4]">
+            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] border border-[#E5C76B]/20 bg-[#111827] shadow-2xl shadow-black/30">
               <Image
                 src="/images/file_000000003ee881f48d0154cf1cad4de7.png"
-                alt="Illustration of a local business owner in a contemporary shop"
+                alt="Verivo marketplace hero image representing trusted commerce"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 46vw"
                 className="object-cover"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1120]/90 via-[#0b1120]/25 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E5C76B]">Made for local commerce</p>
-                <p className="mt-2 max-w-xs text-lg font-semibold leading-snug text-[#F5F1E8] sm:text-xl">Good businesses deserve to be discovered.</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E5C76B]">Built around trust</p>
+                <p className="mt-2 max-w-xs text-lg font-semibold leading-snug text-[#F5F1E8] sm:text-xl">Confidence begins with knowing who you are buying from.</p>
               </div>
             </div>
             <div className="absolute -bottom-5 -left-2 hidden rounded-2xl border border-[#E5C76B]/20 bg-[#111827]/95 px-4 py-3 shadow-xl backdrop-blur sm:block lg:-left-8">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8A29A]">The Verivo idea</p>
-              <p className="mt-1 text-sm font-semibold text-[#F5F1E8]">Discover. Choose. Shop.</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8A29A]">The Verivo promise</p>
+              <p className="mt-1 text-sm font-semibold text-[#F5F1E8]">Transparency. Trust. Accountability.</p>
             </div>
           </div>
         </div>
