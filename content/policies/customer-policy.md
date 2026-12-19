@@ -51,7 +51,7 @@ This policy must be interpreted consistently with applicable Nigerian consumer p
 
 4.4. Customers and vendors may discuss delivery arrangements before payment. Any agreed delivery fee or additional charge must be clear and accepted by the customer before the transaction proceeds.
 
-4.5. Vendors must not introduce undisclosed charges after payment or pressure customers into accepting materially different terms from those agreed before the transaction proceeds.
+4.5. Vendors must not introduce undisclosed charges after payment or pressure customers into accepting materially different terms from those agreed before payment.
 
 4.6. Customers may report deceptive pricing, unexpected charges or attempts to alter agreed transaction terms.
 
