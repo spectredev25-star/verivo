@@ -28,18 +28,18 @@ export default function StorefrontHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#292621] bg-[#0b1120]/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#292621]/90 bg-[#0b1120]/90 shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-2xl">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="Verivo home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="text-2xl font-extrabold tracking-tight text-[#E5C76B]"
+          className="text-[1.65rem] font-extrabold tracking-[-0.06em] text-[#F5F1E8]"
         >
-          Verivo
+          Veri<span className="text-[#E5C76B]">vo</span><span aria-hidden="true" className="ml-1 inline-block size-1.5 rounded-full bg-[#D4AF37] align-middle" />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
           {links.slice(0, 3).map((link) => {
             const active = isStorefrontRouteActive(pathname, link.href);
             return (
@@ -85,8 +85,8 @@ export default function StorefrontHeader() {
             className="w-[min(86vw,340px)] border-[#292621] bg-[#0b1120] text-[#F5F1E8]"
           >
             <SheetHeader>
-              <SheetTitle className="text-left text-2xl font-extrabold tracking-tight text-[#E5C76B]">
-                Verivo
+              <SheetTitle className="text-left text-2xl font-extrabold tracking-tight text-[#F5F1E8]">
+                Veri<span className="text-[#E5C76B]">vo</span>
               </SheetTitle>
               <p className="text-left text-sm text-[#A8A29A]">
                 Discover trusted local stores.
