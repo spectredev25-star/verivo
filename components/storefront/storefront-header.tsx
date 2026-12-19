@@ -100,7 +100,7 @@ export default function StorefrontHeader() {
                     key={link.href}
                     href={link.href}
                     aria-current={active ? "page" : undefined}
-                    className={link.prominent
+                    className={"prominent" in link && link.prominent
                       ? "mt-2 rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]"
                       : `rounded-xl px-4 py-3 text-sm font-medium transition ${active ? "bg-[#D4AF37]/10 text-[#E5C76B]" : "text-[#C8C2B8] hover:bg-white/[0.05] hover:text-[#E5C76B]"}`}
                   >
