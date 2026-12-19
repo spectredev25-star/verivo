@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
-import VendorMobileNav from "@/components/vendor/vendor-mobile-nav";
+import VendorDashboardNavigation from "@/components/vendor/vendor-dashboard-navigation";
 
 export default function VendorDashboardLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <>
-      <VendorMobileNav />
-      {children}
-    </>
+    <div className="min-h-screen bg-[#080B12] text-[#F5F1E8]">
+      <VendorDashboardNavigation />
+      <div className="min-h-screen lg:pl-[260px]">
+        {children}
+      </div>
+    </div>
   );
 }
