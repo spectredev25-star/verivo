@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 
 const phrases = [
   "Shop with confidence.",
-  "Support local businesses.",
-  "Discover something local.",
+  "Know who you are buying from.",
+  "Trust every step of the experience.",
 ];
 
 export default function HeroHeadline() {
@@ -32,8 +32,8 @@ export default function HeroHeadline() {
   }, []);
 
   return (
-    <h1 className="mt-7 max-w-2xl text-[2.65rem] font-semibold leading-[1.08] tracking-[-0.055em] text-[#F5F1E8] sm:text-6xl lg:text-[4.25rem]">
-      <span className="block">Discover local.</span>
+    <h1 className="mt-7 max-w-2xl text-[2.35rem] font-semibold leading-[1.08] tracking-[-0.055em] text-[#F5F1E8] sm:text-5xl lg:text-[4.25rem]">
+      <span className="block">Trust is the foundation.</span>
       <span
         aria-hidden="true"
         className={`mt-2 block min-h-[1.12em] text-[#E5C76B] transition-opacity duration-300 ${isVisible ? "opacity-100" : "opacity-0"}`}
