@@ -89,7 +89,7 @@ export default function StorefrontHeader() {
                 Veri<span className="text-[#E5C76B]">vo</span>
               </SheetTitle>
               <p className="text-left text-sm text-[#A8A29A]">
-                Discover trusted local stores.
+                A marketplace built on trust.
               </p>
             </SheetHeader>
             <nav aria-label="Mobile navigation" className="mt-5 flex flex-col gap-2 px-4">
