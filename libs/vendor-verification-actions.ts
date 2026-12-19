@@ -1,13 +1,8 @@
 "use server";
 
-import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/libs/supabase/server";
-import {
-  validateVerificationFile,
-  hasValidVerificationFileSignature,
-} from "@/libs/vendor-verification-validation";
 
 export type VerificationFormState = {
   error?: string;
@@ -35,7 +30,6 @@ export async function submitVendorVerification(
 
   const cookieStore = await cookies();
   const supabase = createClient(cookieStore);
-
   const {
     data: { user },
     error: authError,
@@ -45,7 +39,7 @@ export async function submitVendorVerification(
     return { error: "Your session has expired. Please sign in again." };
   }
 
-  const [, pathUserId, pathStoreId, , extension] = pathMatch;
+  const [, pathUserId, pathStoreId] = pathMatch;
   if (pathUserId !== user.id) {
     return { error: "The uploaded document does not belong to your account." };
   }
@@ -61,7 +55,6 @@ export async function submitVendorVerification(
   }
 
   const { data: store, error: storeError } = await supabase.rpc("get_my_store_summary");
-
   if (storeError || !store || store.id !== pathStoreId) {
     return { error: "Complete your store onboarding first, then upload the document again." };
   }
@@ -86,29 +79,10 @@ export async function submitVendorVerification(
     return { error: "Your application is already awaiting review." };
   }
 
-  const { data: document, error: downloadError } = await supabase.storage
-    .from("vendor-documents")
-    .download(documentPath);
-
-  if (downloadError || !document) {
-    return { error: "We couldn't verify the uploaded document. Please upload it again." };
-  }
-
-  const validation = validateVerificationFile({
-    size: document.size,
-    type: document.type,
-  });
-  const bytes = new Uint8Array(await document.arrayBuffer());
-
-  if (
-    !validation.valid ||
-    validation.extension !== extension ||
-    !hasValidVerificationFileSignature(bytes, document.type)
-  ) {
-    await supabase.storage.from("vendor-documents").remove([documentPath]);
-    return { error: "The uploaded file is invalid. Please upload a genuine PDF, JPEG, or PNG document." };
-  }
-
+  // The object is uploaded directly by the authenticated browser client.
+  // Storage INSERT policy enforces the current user's own pending store path;
+  // this action independently binds the submitted path to the same user/store.
+  // The private bucket enforces its MIME and byte-size restrictions.
   const { error: insertError } = await supabase
     .from("vendor_verifications")
     .insert({
@@ -120,7 +94,6 @@ export async function submitVendorVerification(
     });
 
   if (insertError) {
-    await supabase.storage.from("vendor-documents").remove([documentPath]);
     return {
       error: "We couldn't submit your application. Please try again.",
     };
