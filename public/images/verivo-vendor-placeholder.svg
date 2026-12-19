@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 960" role="img" aria-labelledby="title desc">
+  <title id="title">Local business owner illustration</title>
+  <desc id="desc">A warm, modern illustration of a shop owner standing in a contemporary local store.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c2939"/>
+      <stop offset="1" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E5C76B" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#D4AF37" stop-opacity=".02"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="960" fill="url(#bg)"/>
+  <circle cx="710" cy="190" r="250" fill="url(#light)"/>
+  <path d="M0 740h900v220H0z" fill="#111827"/>
+  <path d="M70 180h300v510H70z" fill="#162333" stroke="#45505c" stroke-width="3"/>
+  <path d="M95 220h250v190H95z" fill="#263748"/>
+  <path d="M95 435h250v220H95z" fill="#1d2c3c"/>
+  <path d="M115 250h210v12H115zm0 34h210v12H115zm0 34h150v12H115z" fill="#D4AF37" opacity=".55"/>
+  <path d="M550 170h260v480H550z" fill="#172536" stroke="#45505c" stroke-width="3"/>
+  <path d="M580 210h200v170H580z" fill="#293a4b"/>
+  <path d="M600 240h160v10H600zm0 30h130v10H600z" fill="#E5C76B" opacity=".55"/>
+  <path d="M580 410h200v210H580z" fill="#202f40"/>
+  <path d="M620 465h120v155H620z" fill="#D4AF37" opacity=".16"/>
+  <ellipse cx="455" cy="820" rx="210" ry="35" fill="#050a12" opacity=".55"/>
+  <path d="M330 500c-12-105 25-190 126-190s139 85 126 190l-25 245H355z" fill="#D4AF37"/>
+  <path d="M366 520c-35 55-55 145-45 225h260c10-80-10-170-45-225z" fill="#E5C76B"/>
+  <path d="M375 345c8-95 145-120 180-10l-12 105H382z" fill="#241d1b"/>
+  <ellipse cx="456" cy="395" rx="82" ry="100" fill="#8f5b43"/>
+  <path d="M374 390c-10-105 42-160 105-150 58 8 82 55 70 116-18-30-42-53-81-57-31 38-57 65-94 91z" fill="#241d1b"/>
+  <path d="M415 410h14m55 0h14" stroke="#2b1b17" stroke-width="7" stroke-linecap="round"/>
+  <path d="M438 457c14 12 31 12 45 0" fill="none" stroke="#5d3028" stroke-width="6" stroke-linecap="round"/>
+  <path d="M350 560c-70 20-100 90-120 155l70 30 95-135" fill="#8f5b43"/>
+  <path d="M560 560c70 20 100 90 120 155l-70 30-95-135" fill="#8f5b43"/>
+  <path d="M248 710h75v42h-75zm330 0h75v42h-75z" fill="#E5C76B"/>
+  <path d="M400 535h110v170H400z" fill="#0b1120" opacity=".2"/>
+  <path d="M0 0h900v960H0z" fill="none" stroke="#E5C76B" stroke-opacity=".12" stroke-width="3"/>
+</svg>
