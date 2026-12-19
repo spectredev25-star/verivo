@@ -7,14 +7,11 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Clock3,
-  Heart,
-  Package,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
   Store,
   Sparkles,
-  Truck,
   MapPin as MapPinIcon,
 } from "lucide-react";
 import { getFeaturedProducts, type Product } from "@/libs/api/products";
