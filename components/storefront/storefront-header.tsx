@@ -19,7 +19,7 @@ const links = [
   { label: "Create account", href: "/register", prominent: true },
 ] as const;
 
-function isActiveRoute(pathname: string, href: string) {
+export function isStorefrontRouteActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -41,7 +41,7 @@ export default function StorefrontHeader() {
 
         <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
           {links.slice(0, 3).map((link) => {
-            const active = isActiveRoute(pathname, link.href);
+            const active = isStorefrontRouteActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
@@ -57,7 +57,7 @@ export default function StorefrontHeader() {
 
         <div className="hidden items-center gap-3 md:flex">
           {links.slice(3).reverse().map((link) => {
-            const active = isActiveRoute(pathname, link.href);
+            const active = isStorefrontRouteActive(pathname, link.href);
             return (
               <Link
                 key={link.href}
@@ -94,7 +94,7 @@ export default function StorefrontHeader() {
             </SheetHeader>
             <nav aria-label="Mobile navigation" className="mt-5 flex flex-col gap-2 px-4">
               {links.map((link) => {
-                const active = isActiveRoute(pathname, link.href);
+                const active = isStorefrontRouteActive(pathname, link.href);
                 return (
                   <Link
                     key={link.href}
