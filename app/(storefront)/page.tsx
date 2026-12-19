@@ -76,7 +76,7 @@ export default async function StorefrontPage() {
             <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] border border-[#D4AF37]/15" />
             <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.75rem] border border-[#E5C76B]/20 bg-[#111827] shadow-2xl shadow-black/30 sm:aspect-[5/4.4]">
               <Image
-                src="/images/verivo-vendor-placeholder.png"
+                src="/images/file_000000003ee881f48d0154cf1cad4de7.png"
                 alt="Illustration of a local business owner in a contemporary shop"
                 fill
                 priority
