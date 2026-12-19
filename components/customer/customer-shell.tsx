@@ -37,33 +37,15 @@ const navigation = [
   },
   {
     label: "Cart",
-    description: "Your saved shopping items",
+    description: "Review your shopping items",
     href: "/cart",
     icon: ShoppingCart,
-  },
-  {
-    label: "My Orders",
-    description: "Track your purchases",
-    href: "/products",
-    icon: Package,
-  },
-  {
-    label: "Wishlist",
-    description: "Your saved products",
-    href: "/addresses",
-    icon: Heart,
   },
   {
     label: "Addresses",
     description: "Manage delivery addresses",
     href: "/addresses",
     icon: MapPin,
-  },
-  {
-    label: "Settings",
-    description: "Manage your account",
-    href: "/addresses",
-    icon: Settings,
   },
 ];
 
