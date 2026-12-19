@@ -9,7 +9,6 @@ import {
   MapPin,
   Search,
   ShoppingCart,
-  Bell,
   UserRound,
   LogOut,
   Menu,
@@ -324,14 +323,6 @@ export default function CustomerShell({
                 <ShoppingCart size={19} />
               </Link>
 
-              <Link
-                href="/cart"
-                aria-label="Notifications"
-                className="hidden h-10 w-10 items-center justify-center rounded-xl text-gray-400 transition hover:bg-white/5 hover:text-[#E5C76B] sm:flex"
-              >
-                <ShoppingCart size={19} />
-              </Link>
-
               {/* Profile menu */}
               <div className="relative ml-1">
                 <button
@@ -371,7 +362,7 @@ export default function CustomerShell({
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
                         <UserRound size={17} />
-                        My profile
+                        Dashboard
                       </Link>
 
                       <Link
@@ -379,8 +370,8 @@ export default function CustomerShell({
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
-                        <Settings size={17} />
-                        Settings
+                        <MapPin size={17} />
+                        Addresses
                       </Link>
 
                       <div className="my-2 border-t border-white/[0.07]" />
