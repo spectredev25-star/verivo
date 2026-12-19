@@ -18,13 +18,6 @@ const navigation = [
   { label: "Addresses", href: "/addresses", icon: MapPin },
 ];
 
-const secondaryNavigation: typeof navigation = [];
-
-const secondaryNavigation = [
-  { label: "Support", href: "/support", icon: Headset },
-  { label: "Settings", href: "/settings", icon: Settings },
-];
-
 export default function CustomerSidebar() {
   const pathname = usePathname();
 
@@ -70,9 +63,6 @@ export default function CustomerSidebar() {
         {navigation.map(renderLink)}
       </nav>
 
-      <div className="flex flex-col gap-3">
-        {secondaryNavigation.map(renderLink)}
-      </div>
     </aside>
   );
 }
