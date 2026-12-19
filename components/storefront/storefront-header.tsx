@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import {
   Sheet,
@@ -13,49 +14,63 @@ import {
 const links = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/products" },
-  { label: "Discover", href: "/products" },
-  { label: "Create account", href: "/register", prominent: true },
-  { label: "Sign in", href: "/login" },
   { label: "Sell on Verivo", href: "/vendor/onboarding" },
-];
+  { label: "Sign in", href: "/login" },
+  { label: "Create account", href: "/register", prominent: true },
+] as const;
+
+export function isStorefrontRouteActive(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export default function StorefrontHeader() {
+  const pathname = usePathname();
+
   return (
     <header className="sticky top-0 z-50 border-b border-[#292621] bg-[#0b1120]/95 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="Verivo home"
+          aria-current={pathname === "/" ? "page" : undefined}
           className="text-2xl font-extrabold tracking-tight text-[#E5C76B]"
         >
           Verivo
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-          {links.slice(0, 3).map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="text-sm text-[#A8A29A] transition hover:text-[#F5F1E8]"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {links.slice(0, 3).map((link) => {
+            const active = isStorefrontRouteActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={`text-sm transition ${active ? "font-semibold text-[#E5C76B]" : "text-[#A8A29A] hover:text-[#F5F1E8]"}`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="rounded-full px-4 py-2 text-sm font-medium text-[#F5F1E8] transition hover:text-[#E5C76B]"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-[#D4AF37] px-4 py-2 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]"
-          >
-            Create account
-          </Link>
+          {links.slice(3).reverse().map((link) => {
+            const active = isStorefrontRouteActive(pathname, link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={"prominent" in link && link.prominent
+                  ? `rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-[#E5C76B] text-[#0b1120]" : "bg-[#D4AF37] text-[#0b1120] hover:bg-[#B8962E]"}`
+                  : `rounded-full px-4 py-2 text-sm font-medium transition ${active ? "text-[#E5C76B]" : "text-[#F5F1E8] hover:text-[#E5C76B]"}`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </div>
 
         <Sheet>
@@ -78,17 +93,21 @@ export default function StorefrontHeader() {
               </p>
             </SheetHeader>
             <nav aria-label="Mobile navigation" className="mt-5 flex flex-col gap-2 px-4">
-              {links.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className={link.prominent
-                    ? "mt-2 rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]"
-                    : "rounded-xl px-4 py-3 text-sm font-medium text-[#C8C2B8] transition hover:bg-white/[0.05] hover:text-[#E5C76B]"}
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {links.map((link) => {
+                const active = isStorefrontRouteActive(pathname, link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    className={"prominent" in link && link.prominent
+                      ? "mt-2 rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]"
+                      : `rounded-xl px-4 py-3 text-sm font-medium transition ${active ? "bg-[#D4AF37]/10 text-[#E5C76B]" : "text-[#C8C2B8] hover:bg-white/[0.05] hover:text-[#E5C76B]"}`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </nav>
           </SheetContent>
         </Sheet>

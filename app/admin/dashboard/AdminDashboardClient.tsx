@@ -2,15 +2,14 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard,
-  Users,
   Store,
-  Package,
+  Users,
   ShoppingCart,
   ShieldCheck,
-  Settings,
   Menu,
   X,
   Search,
@@ -29,12 +28,7 @@ import { createClient } from "@/libs/supabase/client";
 
 const navigation = [
   { label: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Vendors", href: "/admin/vendors", icon: Store },
-  { label: "Verification", href: "/admin/vendors", icon: ShieldCheck },
-  { label: "Products", href: "/admin/products", icon: Package },
-  { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
-  { label: "Customers", href: "/admin/customers", icon: Users },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
+  { label: "Vendor applications", href: "/admin/vendors", icon: Store },
 ];
 
 const stats = [
@@ -67,19 +61,22 @@ const stats = [
 function SidebarLink({
   item,
   onNavigate,
+  pathname,
 }: {
   item: (typeof navigation)[number];
   onNavigate?: () => void;
+  pathname: string;
 }) {
   const Icon = item.icon;
+  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
   return (
     <Link
       href={item.href}
       onClick={onNavigate}
-      aria-current={item.href === "/admin/dashboard" ? "page" : undefined}
+      aria-current={active ? "page" : undefined}
       className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${
-        item.href === "/admin/dashboard"
+        active
           ? "bg-[#D4AF37] font-semibold text-[#0B1120]"
           : "text-[#A8A29A] hover:bg-white/[0.06] hover:text-[#E5C76B]"
       }`}
@@ -95,6 +92,7 @@ function SidebarLink({
 }
 
 export default function AdminDashboardPage() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -176,6 +174,7 @@ export default function AdminDashboardPage() {
             <SidebarLink
               key={item.href}
               item={item}
+              pathname={pathname}
               onNavigate={() => setMobileOpen(false)}
             />
           ))}
@@ -270,7 +269,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <Link
-                href="/admin/verifications"
+                href="/admin/vendors"
                 className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-xl bg-[#D4AF37] px-5 text-sm font-semibold text-[#0B1120] transition hover:bg-[#E5C76B] md:self-auto"
               >
                 Review vendors
@@ -353,7 +352,7 @@ export default function AdminDashboardPage() {
                   businesses here.
                 </p>
                 <Link
-                  href="/admin/verifications"
+                  href="/admin/vendors"
                   className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#E5C76B] hover:text-[#F5F1E8]"
                 >
                   Open verifications <ArrowRight size={16} />
@@ -372,28 +371,10 @@ export default function AdminDashboardPage() {
               <div className="space-y-2 p-4">
                 {[
                   {
-                    label: "Manage vendors",
-                    description: "Vendor accounts and status",
+                    label: "Vendor applications",
+                    description: "Review and manage vendor applications",
                     href: "/admin/vendors",
                     icon: Store,
-                  },
-                  {
-                    label: "Review products",
-                    description: "Marketplace listings",
-                    href: "/admin/products",
-                    icon: Package,
-                  },
-                  {
-                    label: "Manage orders",
-                    description: "Customer purchases",
-                    href: "/admin/orders",
-                    icon: ShoppingCart,
-                  },
-                  {
-                    label: "View customers",
-                    description: "Registered customer accounts",
-                    href: "/admin/customers",
-                    icon: Users,
                   },
                 ].map((item) => {
                   const Icon = item.icon;
