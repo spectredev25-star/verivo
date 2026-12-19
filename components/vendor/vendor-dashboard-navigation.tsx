@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, LayoutDashboard, Menu, Package, PackagePlus, ShieldCheck, Store, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { isVendorNavigationActive, vendorNavigation } from "@/components/vendor/vendor-navigation";
 
 export default function VendorDashboardNavigation() {
