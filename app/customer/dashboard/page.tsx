@@ -7,14 +7,11 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Clock3,
-  Heart,
-  Package,
   RefreshCw,
   ShieldCheck,
   ShoppingBag,
   Store,
   Sparkles,
-  Truck,
   MapPin as MapPinIcon,
 } from "lucide-react";
 import { getFeaturedProducts, type Product } from "@/libs/api/products";
@@ -94,7 +91,7 @@ export default function CustomerDashboardPage() {
 
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
-              href="/shop"
+              href="/products"
               className="inline-flex items-center gap-2 rounded-xl bg-[#E5C76B] px-5 py-3 text-sm font-semibold text-[#080B12] transition hover:bg-[#D4AF37]"
             >
               Explore marketplace
@@ -102,11 +99,11 @@ export default function CustomerDashboardPage() {
             </Link>
 
             <Link
-              href="/orders"
+              href="/cart"
               className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-medium text-gray-200 transition hover:border-white/25 hover:bg-white/[0.05]"
             >
-              Track my orders
-              <Package size={17} />
+              View my cart
+              <ShoppingBag size={17} />
             </Link>
           </div>
         </div>
@@ -146,21 +143,14 @@ export default function CustomerDashboardPage() {
       {/* Shopping shortcuts */}
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Shortcut
-          href="/orders"
-          icon={<Truck size={20} />}
-          title="Track orders"
-          description="Check your deliveries"
+          href="/cart"
+          icon={<ShoppingBag size={20} />}
+          title="My cart"
+          description="Review your shopping items"
         />
 
         <Shortcut
-          href="/wishlist"
-          icon={<Heart size={20} />}
-          title="My wishlist"
-          description="Your saved finds"
-        />
-
-        <Shortcut
-          href="/shop"
+          href="/products"
           icon={<ShoppingBag size={20} />}
           title="Explore products"
           description="Find your next favourite"
@@ -172,40 +162,6 @@ export default function CustomerDashboardPage() {
           title="Delivery details"
           description="Manage your addresses"
         />
-      </section>
-
-      {/* Order tracking */}
-      <section className="rounded-2xl border border-white/[0.07] bg-[#0B0F18] p-5 sm:p-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/15 bg-[#D4AF37]/10 text-[#E5C76B]">
-              <Truck size={23} />
-            </span>
-
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E5C76B]">
-                Order centre
-              </p>
-
-              <h2 className="mt-1 text-lg font-semibold text-[#F5F1E8]">
-                Where is your order?
-              </h2>
-
-              <p className="mt-1 max-w-xl text-sm leading-6 text-gray-400">
-                View order confirmations, payment status, delivery progress,
-                and tracking updates in one place.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            href="/orders"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-medium text-gray-200 transition hover:border-[#D4AF37]/50 hover:bg-white/[0.04]"
-          >
-            Open my orders
-            <ArrowRight size={16} />
-          </Link>
-        </div>
       </section>
 
       {/* Trust features */}
@@ -242,7 +198,7 @@ export default function CustomerDashboardPage() {
           </div>
 
           <Link
-            href="/shop"
+            href="/products"
             className="inline-flex items-center gap-2 text-sm font-semibold text-[#E5C76B] transition hover:text-[#D4AF37]"
           >
             View all products
@@ -329,7 +285,7 @@ export default function CustomerDashboardPage() {
             </p>
 
             <Link
-              href="/shop"
+              href="/products"
               className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-semibold text-[#080B12] transition hover:bg-[#E5C76B]"
             >
               Browse marketplace
@@ -345,7 +301,7 @@ export default function CustomerDashboardPage() {
                   className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-[#0B0F18] transition duration-300 hover:-translate-y-1 hover:border-[#D4AF37]/40 hover:shadow-xl hover:shadow-black/20"
                 >
                   <Link
-                    href={`/shop/${product.slug}`}
+                    href={`/products/${product.slug}`}
                     className="block"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden bg-[#111722]">

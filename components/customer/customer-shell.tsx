@@ -6,13 +6,9 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
-  Package,
-  Heart,
   MapPin,
-  Settings,
   Search,
   ShoppingCart,
-  Bell,
   UserRound,
   LogOut,
   Menu,
@@ -35,38 +31,20 @@ const navigation = [
   {
     label: "Shop",
     description: "Explore products",
-    href: "/shop",
+    href: "/products",
     icon: ShoppingBag,
   },
   {
     label: "Cart",
-    description: "Your saved shopping items",
+    description: "Review your shopping items",
     href: "/cart",
     icon: ShoppingCart,
-  },
-  {
-    label: "My Orders",
-    description: "Track your purchases",
-    href: "/orders",
-    icon: Package,
-  },
-  {
-    label: "Wishlist",
-    description: "Your saved products",
-    href: "/wishlist",
-    icon: Heart,
   },
   {
     label: "Addresses",
     description: "Manage delivery addresses",
     href: "/addresses",
     icon: MapPin,
-  },
-  {
-    label: "Settings",
-    description: "Manage your account",
-    href: "/customer/settings",
-    icon: Settings,
   },
 ];
 
@@ -109,7 +87,7 @@ export default function CustomerShell({
 
     if (!query) return;
 
-    router.push(`/shop?search=${encodeURIComponent(query)}`);
+    router.push(`/products?q=${encodeURIComponent(query)}`);
     setMobileMenuOpen(false);
   }
 
@@ -345,14 +323,6 @@ export default function CustomerShell({
                 <ShoppingCart size={19} />
               </Link>
 
-              <Link
-                href="/customer/notifications"
-                aria-label="Notifications"
-                className="hidden h-10 w-10 items-center justify-center rounded-xl text-gray-400 transition hover:bg-white/5 hover:text-[#E5C76B] sm:flex"
-              >
-                <Bell size={19} />
-              </Link>
-
               {/* Profile menu */}
               <div className="relative ml-1">
                 <button
@@ -387,21 +357,21 @@ export default function CustomerShell({
                       </p>
 
                       <Link
-                        href="/customer/profile"
+                        href="/customer/dashboard"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
                         <UserRound size={17} />
-                        My profile
+                        Dashboard
                       </Link>
 
                       <Link
-                        href="/customer/settings"
+                        href="/addresses"
                         onClick={() => setProfileOpen(false)}
                         className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-gray-300 hover:bg-white/5 hover:text-white"
                       >
-                        <Settings size={17} />
-                        Settings
+                        <MapPin size={17} />
+                        Addresses
                       </Link>
 
                       <div className="my-2 border-t border-white/[0.07]" />
