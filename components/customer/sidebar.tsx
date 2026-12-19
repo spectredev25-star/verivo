@@ -6,20 +6,19 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Store,
-  Heart,
   MapPin,
   ShoppingBag,
-  Settings,
-  Headset,
+  ShoppingCart,
 } from "lucide-react";
 
 const navigation = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Shop", href: "/shop", icon: Store },
-  { label: "Orders", href: "/orders", icon: ShoppingBag },
-  { label: "Wishlist", href: "/wishlist", icon: Heart },
+  { label: "Dashboard", href: "/customer/dashboard", icon: LayoutDashboard },
+  { label: "Shop", href: "/products", icon: Store },
+  { label: "Cart", href: "/cart", icon: ShoppingCart },
   { label: "Addresses", href: "/addresses", icon: MapPin },
 ];
+
+const secondaryNavigation: typeof navigation = [];
 
 const secondaryNavigation = [
   { label: "Support", href: "/support", icon: Headset },
@@ -32,7 +31,7 @@ export default function CustomerSidebar() {
   function renderLink(item: (typeof navigation)[number]) {
     const active =
       pathname === item.href ||
-      (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`));
+      (item.href !== "/customer/dashboard" && pathname.startsWith(`${item.href}/`));
 
     const Icon = item.icon;
 
@@ -60,7 +59,7 @@ export default function CustomerSidebar() {
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[76px] flex-col items-center border-r border-white/[0.08] bg-[#0B1120] py-5 lg:flex">
       <Link
-        href="/dashboard"
+        href="/customer/dashboard"
         aria-label="Verivo dashboard"
         className="mb-10 flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4AF37] text-[#0B1120]"
       >
