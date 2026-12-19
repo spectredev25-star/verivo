@@ -59,7 +59,9 @@ function SignupForm() {
     }
 
     setSuccess(
-      "Account created successfully! Please check your email to verify your account."
+      registrationIntent === "vendor"
+        ? "Your customer account has been created. Verify your email, sign in, then choose “Become a vendor” from your customer dashboard to submit your store application. Vendor access is granted only after approval."
+        : "Account created successfully! Please check your email to verify your account."
     );
 
     setLoading(false);
