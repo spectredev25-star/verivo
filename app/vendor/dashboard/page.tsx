@@ -9,7 +9,6 @@ import {
   ClipboardList,
   Package,
   PackagePlus,
-  Settings2,
   ShieldCheck,
   ShoppingBag,
   Store,
