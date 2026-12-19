@@ -7,6 +7,8 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   Store,
+  Users,
+  ShoppingCart,
   ShieldCheck,
   Menu,
   X,
