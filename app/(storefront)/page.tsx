@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 import { getPublicProducts } from "@/libs/api/public-products";
 import StorefrontHeader from "@/components/storefront/storefront-header";
+import HeroHeadline from "@/components/storefront/hero-headline";
 
 const categoryIcons: Record<string, string> = {
   accessories: "👜",
@@ -38,64 +39,58 @@ export default async function StorefrontPage() {
     <main className="min-h-screen bg-[#0b1120] text-[#F5F1E8]">
       <StorefrontHeader />
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
-            <span className="inline-flex rounded-full border border-[#E5C76B]/30 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#E5C76B]">
-              Trusted buying platform
+      <section className="relative isolate overflow-hidden bg-[#0b1120]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37]/[0.07] blur-3xl" />
+          <div className="absolute -bottom-48 left-[-8rem] h-[24rem] w-[24rem] rounded-full bg-[#E5C76B]/[0.04] blur-3xl" />
+        </div>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:px-8 lg:py-24">
+          <div className="relative z-10 max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C76B]/30 bg-[#D4AF37]/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C76B]">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#E5C76B]" />
+              A marketplace built around local commerce
             </span>
-            <h1 className="mt-6 max-w-xl text-4xl font-black tracking-tight text-[#F5F1E8] sm:text-5xl">
-              Shop with confidence from verified local vendors.
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-[#A8A29A]">
-              Discover everyday essentials, premium picks, and trusted sellers in one secure marketplace built for modern buying.
+            <HeroHeadline />
+            <p className="mt-6 max-w-xl text-base leading-8 text-[#A8A29A] sm:text-lg">
+              Discover products from local sellers, explore clear listing details, and make more informed choices when you shop.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/register" className="rounded-full bg-[#D4AF37] px-6 py-3 text-sm font-semibold text-[#0b1120] transition hover:bg-[#B8962E]">Start shopping</Link>
-              <Link href="/products" className="rounded-full border border-[#E2E8F0] px-6 py-3 text-sm font-semibold text-[#F5F1E8] transition hover:border-[#E5C76B]">Browse products</Link>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link href="/products" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0b1120] shadow-lg shadow-[#D4AF37]/10 transition duration-200 hover:-translate-y-0.5 hover:bg-[#E5C76B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]">
+                Explore the marketplace
+                <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
+              <Link href="/vendor/onboarding" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#F5F1E8]/20 px-7 py-3 text-sm font-semibold text-[#F5F1E8] transition duration-200 hover:border-[#E5C76B]/60 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]">
+                Sell on Verivo
+              </Link>
             </div>
-            <p className="mt-8 max-w-lg text-sm leading-6 text-[#A8A29A]">
-              Browse active listings from stores approved through Verivo’s vendor review process.
-            </p>
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#292621] pt-5 text-xs font-medium tracking-wide text-[#A8A29A]">
+              <span>Local discovery</span>
+              <span className="text-[#D4AF37]">·</span>
+              <span>Vendor review</span>
+              <span className="text-[#D4AF37]">·</span>
+              <span>Clear product details</span>
+            </div>
           </div>
 
-          <div className="rounded-[28px] border border-[#292621] bg-gradient-to-br from-[#D4AF37]/15 via-[#111827] to-[#0f172a] p-5 shadow-2xl shadow-[#D4AF37]/10">
-            <div className="rounded-[22px] border border-[#292621] bg-[#0b1120] p-5">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-[#A8A29A]">Marketplace</p>
-                  <h2 className="mt-2 text-2xl font-bold text-[#F5F1E8]">Today’s picks</h2>
-                </div>
-                <span className="rounded-full border border-[#E5C76B]/30 bg-[#D4AF37]/10 px-2.5 py-1 text-xs font-medium text-[#E5C76B]">Latest listings</span>
+          <div className="relative mx-auto w-full max-w-[34rem] lg:ml-auto">
+            <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] border border-[#D4AF37]/15" />
+            <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.75rem] border border-[#E5C76B]/20 bg-[#111827] shadow-2xl shadow-black/30 sm:aspect-[5/4.4]">
+              <Image
+                src="/images/file_000000003ee881f48d0154cf1cad4de7.png"
+                alt="Illustration of a local business owner in a contemporary shop"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 46vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1120]/90 via-[#0b1120]/25 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E5C76B]">Made for local commerce</p>
+                <p className="mt-2 max-w-xs text-lg font-semibold leading-snug text-[#F5F1E8] sm:text-xl">Good businesses deserve to be discovered.</p>
               </div>
-              {catalogue.error ? (
-                <p className="mt-6 rounded-2xl border border-red-400/20 bg-red-400/[0.06] p-4 text-sm text-red-200">
-                  We couldn’t load the latest products. Please try again shortly.
-                </p>
-              ) : products.length === 0 ? (
-                <div className="mt-6 rounded-2xl border border-[#292621] bg-[#111827] p-6 text-center">
-                  <h3 className="font-semibold">The catalogue is getting ready</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#A8A29A]">New products from approved stores will appear here as they become available.</p>
-                  <Link href="/products" className="mt-4 inline-flex text-sm font-semibold text-[#E5C76B]">Explore the catalogue →</Link>
-                </div>
-              ) : (
-                <div className="mt-6 space-y-4">
-                  {products.slice(0, 3).map((product) => (
-                    <Link key={product.id} href={`/products/${product.slug}`} className="block rounded-2xl border border-[#292621] bg-[#111827] p-4 transition hover:border-[#E5C76B]/50">
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="min-w-0">
-                          <span className="block truncate text-xs uppercase tracking-[0.14em] text-[#A8A29A]">{product.vendor.name}</span>
-                          <h3 className="mt-1 truncate text-base font-semibold text-[#F5F1E8]">{product.name}</h3>
-                        </div>
-                        <span className="shrink-0 text-sm font-bold text-[#E5C76B]">{formatPrice(product.price, product.currency)}</span>
-                      </div>
-                      <p className={`mt-2 text-xs ${product.stock_quantity > 0 ? "text-emerald-400" : "text-red-300"}`}>
-                        {product.stock_quantity > 0 ? "In stock" : "Out of stock"}
-                      </p>
-                    </Link>
-                  ))}
-                </div>
-              )}
+            </div>
+            <div className="absolute -bottom-5 -left-2 hidden rounded-2xl border border-[#E5C76B]/20 bg-[#111827]/95 px-4 py-3 shadow-xl backdrop-blur sm:block lg:-left-8">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8A29A]">The Verivo idea</p>
+              <p className="mt-1 text-sm font-semibold text-[#F5F1E8]">Discover. Choose. Shop.</p>
             </div>
           </div>
         </div>
