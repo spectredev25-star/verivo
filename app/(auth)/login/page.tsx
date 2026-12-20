@@ -1,31 +1,29 @@
 
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
 
 type AppRole = "customer" | "vendor" | "admin";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [confirmationStatus, setConfirmationStatus] = useState<
-    "success" | "error" | null
-  >(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("verified") === "1") setConfirmationStatus("success");
-    if (params.get("error") === "confirmation") setConfirmationStatus("error");
-  }, []);
+  const confirmationStatus =
+    searchParams.get("verified") === "1"
+      ? "success"
+      : searchParams.get("error") === "confirmation"
+        ? "error"
+        : null;
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     // Create the client on submit, not during render, so the page can be
@@ -63,8 +61,6 @@ export default function LoginPage() {
         );
         return;
       }
-
-      const role = roleRecord.role as AppRole;
 
       // Redirect according to the verified database role.
       switch (roleRecord.role) {
@@ -128,7 +124,7 @@ export default function LoginPage() {
             role="alert"
             className="mb-5 rounded-lg border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-300"
           >
-            We couldn't verify that email link. It may have expired or already
+            We could not verify that email link. It may have expired or already
             been used. Request a new confirmation email or contact support.
           </div>
         )}
