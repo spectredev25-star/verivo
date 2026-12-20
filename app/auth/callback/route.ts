@@ -1,10 +1,17 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/libs/supabase/server";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
+  const allowedOrigins = new Set([
+    "https://verivo-cyan.vercel.app",
+    "http://localhost:3000",
+  ]);
+  const redirectOrigin = allowedOrigins.has(redirectOrigin)
+    ? requestUrl.origin
+    : "https://verivo-cyan.vercel.app";
   const supabase = createClient(await cookies());
 
   const code = requestUrl.searchParams.get("code");
@@ -33,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   if (confirmationError) {
     return NextResponse.redirect(
-      new URL("/login?error=confirmation", requestUrl.origin)
+      new URL("/login?error=confirmation", redirectOrigin)
     );
   }
 
@@ -42,6 +49,6 @@ export async function GET(request: NextRequest) {
   await supabase.auth.signOut({ scope: "local" });
 
   return NextResponse.redirect(
-    new URL("/login?verified=1", requestUrl.origin)
+    new URL("/login?verified=1", redirectOrigin)
   );
 }
