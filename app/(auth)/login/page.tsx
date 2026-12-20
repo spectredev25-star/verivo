@@ -1,22 +1,28 @@
 
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
 
-type AppRole = "customer" | "vendor" | "admin";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const confirmationStatus =
+    searchParams.get("verified") === "1"
+      ? "success"
+      : searchParams.get("error") === "confirmation"
+        ? "error"
+        : null;
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     // Create the client on submit, not during render, so the page can be
@@ -54,8 +60,6 @@ export default function LoginPage() {
         );
         return;
       }
-
-      const role = roleRecord.role as AppRole;
 
       // Redirect according to the verified database role.
       switch (roleRecord.role) {
@@ -104,6 +108,25 @@ export default function LoginPage() {
             Sign in to continue to your Verivo account.
           </p>
         </div>
+
+        {confirmationStatus === "success" && (
+          <div
+            role="status"
+            className="mb-5 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 text-sm text-emerald-300"
+          >
+            Your email has been verified. Please sign in to continue.
+          </div>
+        )}
+
+        {confirmationStatus === "error" && (
+          <div
+            role="alert"
+            className="mb-5 rounded-lg border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-300"
+          >
+            We could not verify that email link. It may have expired or already
+            been used. Request a new confirmation email or contact support.
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-5">
           {/* Email */}
@@ -200,5 +223,19 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#0B1120] px-4">
+          <p className="text-sm text-[#A8A29A]">Loading sign-in...</p>
+        </main>
+      }
+    >
+      <LoginPageContent />
+    </Suspense>
   );
 }
