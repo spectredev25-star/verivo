@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     "https://verivo-cyan.vercel.app",
     "http://localhost:3000",
   ]);
-  const redirectOrigin = allowedOrigins.has(redirectOrigin)
+  const redirectOrigin = allowedOrigins.has(requestUrl.origin)
     ? requestUrl.origin
     : "https://verivo-cyan.vercel.app";
   const supabase = createClient(await cookies());
