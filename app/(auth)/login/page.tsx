@@ -7,7 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
 import { Eye, EyeOff } from "lucide-react";
 
-type AppRole = "customer" | "vendor" | "admin";
 
 function LoginPageContent() {
   const router = useRouter();
@@ -224,5 +223,19 @@ function LoginPageContent() {
         </p>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#0B1120] px-4">
+          <p className="text-sm text-[#A8A29A]">Loading sign-in...</p>
+        </main>
+      }
+    >
+      <LoginPageContent />
+    </Suspense>
   );
 }
