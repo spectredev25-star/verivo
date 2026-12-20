@@ -1,7 +1,7 @@
 
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
@@ -17,6 +17,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [confirmationStatus, setConfirmationStatus] = useState<"success" | "error" | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("verified") === "1") setConfirmationStatus("success");
+    if (params.get("error") === "confirmation") setConfirmationStatus("error");
+  }, []);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     // Create the client on submit, not during render, so the page can be
@@ -104,6 +111,25 @@ export default function LoginPage() {
             Sign in to continue to your Verivo account.
           </p>
         </div>
+
+        {confirmationStatus === "success" && (
+          <div
+            role="status"
+            className="mb-5 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-4 py-3 text-sm text-emerald-300"
+          >
+            Your email has been verified. Please sign in to continue.
+          </div>
+        )}
+
+        {confirmationStatus === "error" && (
+          <div
+            role="alert"
+            className="mb-5 rounded-lg border border-red-400/20 bg-red-400/5 px-4 py-3 text-sm text-red-300"
+          >
+            We couldn't verify that email link. It may have expired or already
+            been used. Request a new confirmation email or contact support.
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="space-y-5">
           {/* Email */}
