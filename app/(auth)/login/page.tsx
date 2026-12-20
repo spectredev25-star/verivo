@@ -17,7 +17,9 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [confirmationStatus, setConfirmationStatus] = useState<"success" | "error" | null>(null);
+  const [confirmationStatus, setConfirmationStatus] = useState<
+    "success" | "error" | null
+  >(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
