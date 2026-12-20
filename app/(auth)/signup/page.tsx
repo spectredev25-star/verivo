@@ -2,14 +2,13 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/libs/supabase/client";
 import { User, ShoppingCart, Eye, EyeOff } from "lucide-react";
 
 type RegistrationIntent = "customer" | "vendor";
 
 function SignupForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const roleParam = searchParams.get("role");
@@ -42,6 +41,9 @@ function SignupForm() {
       email,
       password,
       options: {
+        // Return to Verivo after Supabase verifies the confirmation link.
+        // The callback only redirects to the fixed internal login route.
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Flogin`,
         data: {
           full_name: fullName,
 
@@ -66,9 +68,6 @@ function SignupForm() {
 
     setLoading(false);
 
-    setTimeout(() => {
-      router.push("/login");
-    }, 2000);
   }
 
   return (
