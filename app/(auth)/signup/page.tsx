@@ -67,7 +67,6 @@ function SignupForm() {
     );
 
     setLoading(false);
-
   }
 
   return (
