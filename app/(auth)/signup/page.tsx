@@ -43,7 +43,7 @@ function SignupForm() {
       options: {
         // Return to Verivo after Supabase verifies the confirmation link.
         // The callback only redirects to the fixed internal login route.
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=%2Flogin`,
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
           full_name: fullName,
 
