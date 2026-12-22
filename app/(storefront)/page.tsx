@@ -94,6 +94,58 @@ export default async function StorefrontPage() {
         </div>
       </section>
 
+      <section aria-labelledby="trust-problem-heading" className="border-y border-[#292621] bg-[#0e1626]">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E5C76B]">The problem</p>
+              <h2 id="trust-problem-heading" className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-[#F5F1E8] sm:text-4xl lg:text-5xl">
+                Online shopping has a <span className="text-[#E5C76B]">trust problem.</span>
+              </h2>
+              <p className="mt-6 max-w-2xl text-base leading-8 text-[#C4C0B8] sm:text-lg">
+                Buying something online shouldn’t mean taking a chance on who you’re buying from, what you’ll receive, or whether anyone will take responsibility when things go wrong.
+              </p>
+            </div>
+
+            <div aria-hidden="true" className="mx-auto flex size-28 shrink-0 items-center justify-center rounded-3xl border border-[#E5C76B]/20 bg-[#182338] sm:size-36 lg:mx-0">
+              <svg viewBox="0 0 100 100" className="size-20 sm:size-24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 8L81 20V45C81 65 68.5 81 50 91C31.5 81 19 65 19 45V20L50 8Z" stroke="#D4AF37" strokeWidth="2.4" strokeLinejoin="round" />
+                <path d="M50 9V29L42 38L52 47L43 58L50 68" stroke="#E5C76B" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M57 32L66 41M34 57L43 65" stroke="#E5C76B" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <ul className="mt-14 divide-y divide-white/10 border-y border-white/10">
+            <li className="grid gap-3 py-7 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-5">
+              <span aria-hidden="true" className="text-sm font-semibold tracking-wider text-[#D4AF37]">01</span>
+              <div>
+                <h3 className="text-lg font-semibold text-[#F5F1E8] sm:text-xl">Product misrepresentation</h3>
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#A8A29A] sm:text-base">What arrives doesn’t always match what was advertised. Images and descriptions can set expectations that the actual product fails to meet.</p>
+              </div>
+            </li>
+            <li className="grid gap-3 py-7 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-5">
+              <span aria-hidden="true" className="text-sm font-semibold tracking-wider text-[#D4AF37]">02</span>
+              <div>
+                <h3 className="text-lg font-semibold text-[#F5F1E8] sm:text-xl">Unverified seller identities</h3>
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#A8A29A] sm:text-base">A convincing profile or conversation doesn’t necessarily tell you who is really behind the seller account.</p>
+              </div>
+            </li>
+            <li className="grid gap-3 py-7 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-5">
+              <span aria-hidden="true" className="text-sm font-semibold tracking-wider text-[#D4AF37]">03</span>
+              <div>
+                <h3 className="text-lg font-semibold text-[#F5F1E8] sm:text-xl">Lack of accountability</h3>
+                <p className="mt-2 max-w-3xl text-sm leading-7 text-[#A8A29A] sm:text-base">When a transaction goes wrong, reaching the seller, getting clear answers or resolving the issue can be difficult.</p>
+              </div>
+            </li>
+          </ul>
+
+          <p className="mt-10 text-center text-base font-medium tracking-wide text-[#E5C76B] sm:text-lg">
+            Buying online shouldn’t require blind faith.
+          </p>
+        </div>
+      </section>
+
       <section className="border-y border-[#292621] bg-[#111827]">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
