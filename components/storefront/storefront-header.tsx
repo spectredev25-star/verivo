@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
@@ -34,9 +35,16 @@ export default function StorefrontHeader() {
           href="/"
           aria-label="Verivo home"
           aria-current={pathname === "/" ? "page" : undefined}
-          className="text-[1.65rem] font-extrabold tracking-[-0.06em] text-[#F5F1E8]"
+          className="inline-flex items-center"
         >
-          Veri<span className="text-[#E5C76B]">vo</span><span aria-hidden="true" className="ml-1 inline-block size-1.5 rounded-full bg-[#D4AF37] align-middle" />
+          <Image
+            src="/images/verivo-logo-placeholder.svg"
+            alt="Verivo"
+            width={132}
+            height={40}
+            priority
+            className="h-9 w-auto"
+          />
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-8 md:flex">
