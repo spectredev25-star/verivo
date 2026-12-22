@@ -39,10 +39,7 @@ export default function TrustProblemSection() {
     const elements = document.querySelectorAll<HTMLElement>("[data-problem-reveal]");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reducedMotion || !("IntersectionObserver" in window)) {
-      setVisibleItems([0, 1, 2, 3, 4]);
-      return;
-    }
+    if (reducedMotion || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -63,7 +60,7 @@ export default function TrustProblemSection() {
   }, []);
 
   const revealClass = (index: number) =>
-    `transition-[opacity,transform] duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none ${
+    `transition-[opacity,transform] duration-700 ease-out motion-reduce:transform-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
       visibleItems.includes(index)
         ? "translate-y-0 opacity-100"
         : "translate-y-5 opacity-0"
