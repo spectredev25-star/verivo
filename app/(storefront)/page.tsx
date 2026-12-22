@@ -39,58 +39,56 @@ export default async function StorefrontPage() {
     <main className="min-h-screen bg-[#0b1120] text-[#F5F1E8]">
       <StorefrontHeader />
 
-      <section className="relative isolate overflow-hidden bg-[#0b1120]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-[#D4AF37]/[0.07] blur-3xl" />
-          <div className="absolute -bottom-48 left-[-8rem] h-[24rem] w-[24rem] rounded-full bg-[#E5C76B]/[0.04] blur-3xl" />
+      <section className="relative isolate min-h-[650px] overflow-hidden bg-[#0b1120] sm:min-h-[700px] lg:min-h-[740px]">
+        <div aria-hidden="true" className="absolute inset-0 -z-20">
+          <Image
+            src="/images/verivo-hero-background.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
         </div>
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 sm:py-16 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-8 lg:gap-14 lg:px-8 lg:py-20">
-          <div className="relative z-10 min-w-0 max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C76B]/30 bg-[#D4AF37]/[0.08] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C76B]">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,17,32,0.98)_0%,rgba(11,17,32,0.91)_34%,rgba(11,17,32,0.62)_62%,rgba(11,17,32,0.28)_100%)]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b1120] via-transparent to-[#0b1120]/35" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_50%,rgba(212,175,55,0.12),transparent_48%)]" />
+
+        <div className="mx-auto flex min-h-[650px] max-w-7xl items-center px-4 py-20 sm:min-h-[700px] sm:px-6 lg:min-h-[740px] lg:px-8">
+          <div className="relative z-10 max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E5C76B]/35 bg-[#0b1120]/55 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5C76B] backdrop-blur-sm">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-[#E5C76B]" />
               A marketplace built on trust
             </span>
+
             <HeroHeadline />
-            <p className="mt-6 max-w-xl text-base leading-8 text-[#A8A29A] sm:text-lg">
-              Verivo is a trust-focused marketplace connecting customers with identity-verified vendors. We promote clear product information, fair policies, and accountability throughout the buying experience.
+
+            <p className="mt-7 max-w-2xl text-base leading-8 text-[#D0CBC2] sm:text-lg">
+              Online shopping shouldn’t be a leap of faith. Verivo brings customers and identity-verified vendors together through clearer product information, transparent practices and accountability at every step.
             </p>
+
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/products" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0b1120] shadow-lg shadow-[#D4AF37]/10 transition duration-200 hover:-translate-y-0.5 hover:bg-[#E5C76B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]">
+              <Link
+                href="/products"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#D4AF37] px-7 py-3 text-sm font-semibold text-[#0b1120] shadow-lg shadow-[#D4AF37]/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#E5C76B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]"
+              >
                 Explore the marketplace
                 <span aria-hidden="true" className="ml-2">→</span>
               </Link>
-              <Link href="/vendor/onboarding" className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#F5F1E8]/20 px-7 py-3 text-sm font-semibold text-[#F5F1E8] transition duration-200 hover:border-[#E5C76B]/60 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]">
-                Sell on Verivo
+              <Link
+                href="/vendor/onboarding"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#E5C76B]/55 bg-[#0b1120]/35 px-7 py-3 text-sm font-semibold text-[#F5F1E8] backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#E5C76B] hover:bg-[#D4AF37]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5C76B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1120]"
+              >
+                Become a vendor
               </Link>
             </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#292621] pt-5 text-xs font-medium tracking-wide text-[#A8A29A]">
+
+            <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 pt-5 text-xs font-medium tracking-wide text-[#D0CBC2] sm:gap-x-6">
               <span>Identity verification</span>
               <span className="text-[#D4AF37]">·</span>
-              <span>Clear product information</span>
+              <span>Transparent listings</span>
               <span className="text-[#D4AF37]">·</span>
               <span>Marketplace accountability</span>
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full min-w-0 max-w-none md:ml-auto">
-            <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] border border-[#D4AF37]/15" />
-            <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[1.75rem] border border-[#E5C76B]/20 bg-[#111827] shadow-2xl shadow-black/30">
-              <Image
-                src="/images/file_000000003ee881f48d0154cf1cad4de7.png"
-                alt="Verivo marketplace hero image representing trusted commerce"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 46vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1120]/90 via-[#0b1120]/25 to-transparent px-5 pb-5 pt-16 sm:px-7 sm:pb-7">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E5C76B]">Built around trust</p>
-                <p className="mt-2 max-w-xs text-lg font-semibold leading-snug text-[#F5F1E8] sm:text-xl">Confidence begins with knowing who you are buying from.</p>
-              </div>
-            </div>
-            <div className="absolute -bottom-5 -left-2 hidden rounded-2xl border border-[#E5C76B]/20 bg-[#111827]/95 px-4 py-3 shadow-xl backdrop-blur sm:block lg:-left-8">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A8A29A]">The Verivo promise</p>
-              <p className="mt-1 text-sm font-semibold text-[#F5F1E8]">Transparency. Trust. Accountability.</p>
             </div>
           </div>
         </div>
