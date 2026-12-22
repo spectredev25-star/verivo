@@ -38,12 +38,12 @@ export default function StorefrontHeader() {
           className="inline-flex items-center"
         >
           <Image
-            src="/images/verivo-logo-placeholder.svg"
+            src="/images/verivo-logo.jpg"
             alt="Verivo"
-            width={132}
-            height={40}
+            width={42}
+            height={64}
             priority
-            className="h-9 w-auto"
+            className="h-14 w-auto object-contain"
           />
         </Link>
 
